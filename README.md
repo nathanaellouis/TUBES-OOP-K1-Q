@@ -81,12 +81,12 @@ Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian 
 |---|---|---|
 | Bergerak | W / A / S / D | ↑ / ← / ↓ / → |
 | Pasang bomb | B | L |
-| Pilih Normal Bomb | N | J |
+| Pilih Normal Bomb | F | J |
 | Pilih Pumped Bomb | E | K |
 | Pilih Remote Bomb (setelah mendapat Remote Detonator) | R | I |
 | Detonasi Remote Bomb | Q | H |
 | Tendang bomb (Bomb Kick) | Berjalan ke arah bomb | Berjalan ke arah bomb |
-| Pause | P / Esc | P / Esc |
+| Pause | Esc | Esc |
 
 Normal Bomb dipilih secara default ketika permainan dimulai. Jenis bomb yang sedang dipilih ditampilkan di HUD.
 
