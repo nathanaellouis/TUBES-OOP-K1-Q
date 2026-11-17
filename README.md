@@ -16,7 +16,7 @@
 | 18225015 | Nathanael Louis Cahyono |
 | 18225093 | Agastya Tristan Dhaniswara |
 | 18225043 | Muhammad Daffa Aprilianto |
-| 18225037 | Ragawa Bhramastya Aquila S |
+| 18225037 | Ragawa Bhramastya Aquila Saksono |
 
 ---
 
@@ -81,13 +81,14 @@ Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian 
 |---|---|---|
 | Bergerak | W / A / S / D | ↑ / ← / ↓ / → |
 | Pasang bomb | B | L |
-| Pilih Normal Bomb | R | J |
+| Pilih Normal Bomb | N | J |
 | Pilih Pumped Bomb | E | K |
+| Pilih Remote Bomb (setelah mendapat Remote Detonator) | R | I |
 | Detonasi Remote Bomb | Q | H |
 | Tendang bomb (Bomb Kick) | Berjalan ke arah bomb | Berjalan ke arah bomb |
-| Pause | P | P |
+| Pause | P / Esc | P / Esc |
 
-> Pemetaan tombol masih dapat berubah selama pengembangan dan akan diperbarui pada versi akhir.
+Normal Bomb dipilih secara default ketika permainan dimulai. Jenis bomb yang sedang dipilih ditampilkan di HUD.
 
 ## Pembagian Tugas
 
@@ -96,7 +97,7 @@ Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian 
 | Muhammad Daffa Aprilianto | Core, Flow & UI | F00.1, F00.2, F00.4 Inisialisasi & Restart, F08 Score, F09 Menu, Game Loop, Pause, Win/Lose, UI/Display Manager (GUI) | Concurrency, Exceptions | State | Integration Test |
 | Nathanael Louis Cahyono | Player, Bomb & Power-Up | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up | Inheritance, Polymorphism | Factory | Class Diagram |
 | Agastya Tristan Dhaniswara | Enemy & Boss | F05.1–F05.2 Enemy Patrol/Chase, F05.3.1 Aturan Umum Boss, F05.3.6 Cerberus & Altair | Abstract Class, Polymorphism | Strategy | Log Activity |
-| Ragawa Bhramastya Aquila S | Map, Input & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, paket model.common, setup repository, Gradle, Makefile, config | Generics, Collections | Observer, Command | Buklet & README |
+| Ragawa Bhramastya Aquila Saksono | Map, Input & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, paket model.common, setup repository, Gradle, Makefile, config | Generics, Collections | Observer, Command | Buklet & README |
 
 **Tugas bonus:**
 
