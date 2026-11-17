@@ -1,0 +1,158 @@
+# Nangor Blast
+
+**Tugas Besar IF2010 Pemrograman Berorientasi Objek**
+
+| | |
+|---|---|
+| **Mata Kuliah** | IF2010 Pemrograman Berorientasi Objek |
+| **Kelas** | K-01 |
+| **Kelompok** | Q |
+| **Map** | Type E: Black Fortress |
+
+### Anggota Kelompok
+
+| NIM | Nama |
+|---|---|
+| 18225015 | Nathanael Louis Cahyono |
+| 18225093 | Agastya Tristan Dhaniswara |
+| 18225043 | Muhammad Daffa Aprilianto |
+| 18225037 | Ragawa Bhramastya Aquila S |
+
+---
+
+## Deskripsi Program
+
+Nangor Blast adalah permainan bergaya Bomberman yang dibuat dengan bahasa Java. Pemain mengendalikan Deeper untuk menjelajahi Black Fortress, menghancurkan penghalang dengan bomb, mengalahkan 5 Normal Enemy serta dua boss (Cerberus, lalu Altair), dan mencapai pintu keluar sebelum waktu 300 detik habis.
+
+Program menggunakan antarmuka grafis (GUI) berbasis Java Swing dengan arsitektur MVC. Proses permainan (input pemain, pergerakan enemy, bomb, mekanisme map, dan timer) berjalan secara konkuren di thread terpisah.
+
+## Kebutuhan Sistem
+
+- Java Development Kit (JDK) 21 atau lebih baru
+- Gradle (sudah disertakan melalui Gradle Wrapper `gradlew`, tidak perlu instalasi terpisah)
+- GNU Make
+- Sistem operasi Windows, Linux, atau macOS dengan dukungan tampilan grafis
+
+## Struktur Repository
+
+```
+.
+├── src/            # Kode program Java
+│   ├── main/java/  # Source code (core, model, view, controller)
+│   └── test/java/  # Unit test & integration test
+├── config/         # File konfigurasi dan data map (mis. black_fortress.txt, game.properties)
+├── doc/            # Dokumen tugas besar (PDF): pembagian tugas, class diagram, buklet, log activity
+├── Makefile        # Otomatisasi build, run, test, dan clean
+└── README.md
+```
+
+## Cara Kompilasi dan Menjalankan Program
+
+Jalankan perintah berikut dari root repository.
+
+| Perintah | Fungsi |
+|---|---|
+| `make build` | Melakukan kompilasi dan membuat file `.jar` |
+| `make run` | Menjalankan program |
+| `make test` | Menjalankan seluruh test |
+| `make clean` | Menghapus hasil build |
+
+Contoh:
+
+```bash
+make build
+make run
+```
+
+Tanpa Make, program juga dapat dijalankan langsung dengan Gradle Wrapper:
+
+```bash
+./gradlew build      # Windows: gradlew.bat build
+./gradlew run        # Windows: gradlew.bat run
+```
+
+## Cara Bermain
+
+Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian capai pintu keluar (X) sebelum timer habis. Permainan kalah apabila nyawa habis atau timer mencapai 0.
+
+### Kontrol
+
+| Aksi | Player 1 | Player 2 (mode Local Co-op) |
+|---|---|---|
+| Bergerak | W / A / S / D | ↑ / ← / ↓ / → |
+| Pasang bomb | B | L |
+| Pilih Normal Bomb | R | J |
+| Pilih Pumped Bomb | E | K |
+| Detonasi Remote Bomb | Q | H |
+| Tendang bomb (Bomb Kick) | Berjalan ke arah bomb | Berjalan ke arah bomb |
+| Pause | P | P |
+
+> Pemetaan tombol masih dapat berubah selama pengembangan dan akan diperbarui pada versi akhir.
+
+## Pembagian Tugas
+
+| Anggota | Peran | Tugas | Konsep OOP | Design Pattern | Koordinator |
+|---|---|---|---|---|---|
+| Muhammad Daffa Aprilianto | Core & Flow | F00 Inisialisasi & Restart, F08 Score, F09 Menu, Game Loop, Pause, Win/Lose, UI/Display Manager (GUI) | Concurrency, Exceptions | State | Integration Test |
+| Nathanael Louis Cahyono | Player & Bomb | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up | Inheritance, Polymorphism | Factory | Class Diagram |
+| Agastya Tristan Dhaniswara | Enemy & Boss | F05.1–F05.2 Enemy Patrol/Chase, F05.3.1 Aturan Umum Boss, F05.3.6 Cerberus & Altair | Abstract Class, Polymorphism | Strategy | Log Activity |
+| Ragawa Bhramastya Aquila S | Map & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, setup repository, Makefile, config | Generics, Collections | Observer | Buklet & README |
+
+**Tugas bonus:**
+
+| Bonus | Penanggung Jawab |
+|---|---|
+| B01 GUI | Muhammad Daffa Aprilianto |
+| B02 Bomb Kick | Nathanael Louis Cahyono |
+| B04 Local Multiplayer | Seluruh anggota (mode & alur game: Daffa; player: Nathanael; target enemy/boss: Agastya; input & mekanisme map: Ragawa) |
+| B05 Design Pattern (Command) | Ragawa Bhramastya Aquila S |
+
+Class diagram, buklet, log activity, dan testing dikerjakan bersama.
+
+## Daftar Fitur dan Status Pengerjaan
+
+### Fitur Wajib
+
+| Kode | Fitur | Status |
+|---|---|---|
+| F00 | Inisialisasi Permainan, Validasi Map, Restart | Belum dikerjakan |
+| F01 | Player | Belum dikerjakan |
+| F02 | Bomb (Normal, Pumped, Remote) | Belum dikerjakan |
+| F03 | Explosion | Belum dikerjakan |
+| F04 | Block (Indestructible, Destructible) | Belum dikerjakan |
+| F05 | Enemy (Patrol, Chase) & Boss (Cerberus, Altair) | Belum dikerjakan |
+| F06 | Power-Up | Belum dikerjakan |
+| F07 | Map Black Fortress (Switch, Gate, Laser Trap) | Belum dikerjakan |
+| F08 | Score | Belum dikerjakan |
+| F09 | Game Flow (Menu, Game State, Game Process, Game Over, Pause) | Belum dikerjakan |
+
+### Fitur Bonus
+
+| Kode | Fitur | Status |
+|---|---|---|
+| B01 | GUI (Java Swing, MVC) | Belum dikerjakan |
+| B02 | Bomb Kick | Belum dikerjakan |
+| B04 | Local Multiplayer (Co-op) | Belum dikerjakan |
+| B05 | Design Pattern (State, Factory, Strategy, Observer, Command) | Belum dikerjakan |
+
+## Penerapan Konsep OOP
+
+| Konsep | Penerapan |
+|---|---|
+| Inheritance | `Player`, `Bomb`, `Enemy`, `Block`, `PowerUp`, `Explosion` diturunkan dari `Entity`; jenis bomb, power-up, block, tile, dan boss diturunkan dari kelas induknya |
+| Abstract Class / Interface | `Entity`, `Enemy`, `BossEnemy`, `Bomb`, `Tile`, `GameState`, `GameLoop`; interface `Damageable`, `Updatable`, `AttackPattern`, `MovementStrategy`, `Command` |
+| Polymorphism | `update()`, `onExplosionHit()`, `getBossDamage()`, `applyTo()`, `execute()` berperilaku berbeda di tiap subclass |
+| Generics | `EntityRegistry<T extends Entity>`, `Grid<T>` |
+| Exceptions | `MapLoadException`, `InvalidMapException`, `InvalidActionException`, `InvalidInputException` |
+| Collections | `List`, `Set`, `Map`, `Queue`, `BlockingQueue` untuk daftar entitas, target serangan, pemetaan tombol, dan urutan boss |
+| Concurrency | `ScheduledExecutorService` untuk loop player, enemy, bomb & map, dan timer; `BlockingQueue` untuk input; `ReentrantReadWriteLock` untuk data game bersama |
+
+## Design Pattern
+
+| Pattern | Penerapan |
+|---|---|
+| State | Pergantian kondisi game: Menu, Playing, Paused, Win, Lose |
+| Factory | `BombFactory` dan `PowerUpFactory` untuk pembuatan bomb dan power-up |
+| Strategy | `MovementStrategy` (patrol/chase) dan `AttackPattern` (pola serangan boss) |
+| Observer | `SecuritySystem` memberi tahu seluruh Gate dan Laser Trap saat Switch diaktifkan |
+| Command | Aksi pemain dibungkus sebagai objek `Command` dan diantrikan agar input dua pemain dapat diproses dengan aman |
