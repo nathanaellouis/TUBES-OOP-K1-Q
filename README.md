@@ -93,19 +93,19 @@ Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian 
 
 | Anggota | Peran | Tugas | Konsep OOP | Design Pattern | Koordinator |
 |---|---|---|---|---|---|
-| Muhammad Daffa Aprilianto | Core & Flow | F00 Inisialisasi & Restart, F08 Score, F09 Menu, Game Loop, Pause, Win/Lose, UI/Display Manager (GUI) | Concurrency, Exceptions | State | Integration Test |
-| Nathanael Louis Cahyono | Player & Bomb | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up | Inheritance, Polymorphism | Factory | Class Diagram |
+| Muhammad Daffa Aprilianto | Core, Flow & UI | F00.1, F00.2, F00.4 Inisialisasi & Restart, F08 Score, F09 Menu, Game Loop, Pause, Win/Lose, UI/Display Manager (GUI) | Concurrency, Exceptions | State | Integration Test |
+| Nathanael Louis Cahyono | Player, Bomb & Power-Up | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up | Inheritance, Polymorphism | Factory | Class Diagram |
 | Agastya Tristan Dhaniswara | Enemy & Boss | F05.1–F05.2 Enemy Patrol/Chase, F05.3.1 Aturan Umum Boss, F05.3.6 Cerberus & Altair | Abstract Class, Polymorphism | Strategy | Log Activity |
-| Ragawa Bhramastya Aquila S | Map & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, setup repository, Makefile, config | Generics, Collections | Observer | Buklet & README |
+| Ragawa Bhramastya Aquila S | Map, Input & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, paket model.common, setup repository, Gradle, Makefile, config | Generics, Collections | Observer, Command | Buklet & README |
 
 **Tugas bonus:**
 
 | Bonus | Penanggung Jawab |
 |---|---|
-| B01 GUI | Seluruh anggota |
-| B02 Bomb Kick | Seluruh anggota |
-| B04 Local Multiplayer | Seluruh anggota |
-| B05 Design Pattern | Seluruh anggota |
+| B01 GUI | Muhammad Daffa Aprilianto (View & Controller); seluruh anggota (visual entitas di modul masing-masing) |
+| B02 Bomb Kick | Nathanael Louis Cahyono |
+| B04 Local Multiplayer | Seluruh anggota: mode, HUD & win/lose co-op (Daffa); status per pemain & friendly fire (Nathanael); target enemy/boss (Agastya); kontrol 2 pemain & LaserTrap (Ragawa) |
+| B05 Design Pattern | State (Daffa), Factory (Nathanael), Strategy (Agastya), Observer & Command (Ragawa) |
 
 Class diagram, buklet, log activity, dan testing dikerjakan bersama.
 
