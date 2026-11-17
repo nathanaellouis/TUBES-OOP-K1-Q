@@ -102,10 +102,10 @@ Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian 
 
 | Bonus | Penanggung Jawab |
 |---|---|
-| B01 GUI | Muhammad Daffa Aprilianto |
-| B02 Bomb Kick | Nathanael Louis Cahyono |
-| B04 Local Multiplayer | Seluruh anggota (mode & alur game: Daffa; player: Nathanael; target enemy/boss: Agastya; input & mekanisme map: Ragawa) |
-| B05 Design Pattern (Command) | Ragawa Bhramastya Aquila S |
+| B01 GUI | Seluruh anggota |
+| B02 Bomb Kick | Seluruh anggota |
+| B04 Local Multiplayer | Seluruh anggota |
+| B05 Design Pattern | Seluruh anggota |
 
 Class diagram, buklet, log activity, dan testing dikerjakan bersama.
 
