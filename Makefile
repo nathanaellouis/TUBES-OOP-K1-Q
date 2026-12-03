@@ -1,39 +1,76 @@
-# =============================================================
-# Makefile - Nangor Blast
-# IF2010 Pemrograman Berorientasi Objek - K-01 Kelompok Q
-#
-# Makefile ini membungkus Gradle Wrapper (gradlew) sehingga
-# program bisa di-build dan dijalankan dengan satu perintah.
-# =============================================================
+# Nangor Blast - IF2010 Tugas Besar, Kelompok K1-Q
+# Makefile memakai javac langsung, jadi bisa dipakai tanpa internet.
+# Gradle (build.gradle) tersedia untuk build lengkap dengan dependensi.
 
-# Pilih Gradle Wrapper sesuai sistem operasi
+JAVAC     ?= javac
+JAVA      ?= java
+JFLAGS    ?= -encoding UTF-8 -Xlint:all,-serial --release 17
+
+SRC_DIR   := src/main/java
+TEST_DIR  := src/test/java
+STUB_DIR  := stubs
+OUT_DIR   := build/make/classes
+TEST_OUT  := build/make/test-classes
+
+MAIN_CLASS ?= core.Main
+MAP        ?=
+
+# Stub (GameWorld, InputAction, Player, BombType) hanya dipakai selama kelas
+# aslinya belum ada di src/. Per file: stubs/x/Y.java diabaikan kalau
+# src/main/java/x/Y.java sudah ada.
+STUB_ALL     := $(shell find $(STUB_DIR) -name '*.java' 2>/dev/null)
+STUB_SOURCES := $(foreach f,$(STUB_ALL),$(if $(wildcard $(SRC_DIR)/$(patsubst $(STUB_DIR)/%,%,$(f))),,$(f)))
+
+SOURCES      := $(shell find $(SRC_DIR) -name '*.java')
+TEST_SOURCES := $(shell find $(TEST_DIR) -name '*.java' 2>/dev/null)
+
+# Pemisah classpath: ';' di Windows, ':' di Linux/macOS/WSL.
 ifeq ($(OS),Windows_NT)
-	GRADLEW := gradlew.bat
+  CP_SEP := ;
 else
-	GRADLEW := ./gradlew
+  CP_SEP := :
 endif
 
-.DEFAULT_GOAL := help
-.PHONY: help build run test clean rebuild
+.PHONY: all build test-build run preview test sprites clean gradle-build gradle-run help
 
-help: 
-	@echo "Perintah yang tersedia:"
-	@echo "  make build    - Kompilasi program dan membuat file .jar"
-	@echo "  make run      - Menjalankan program"
-	@echo "  make test     - Menjalankan seluruh test"
-	@echo "  make clean    - Menghapus hasil build"
-	@echo "  make rebuild  - clean lalu build ulang"
+all: build
 
-build: ## Kompilasi + membuat .jar (tanpa menjalankan test)
-	$(GRADLEW) build -x test
+help:
+	@echo "make build    - kompilasi seluruh source ke $(OUT_DIR)"
+	@echo "make run      - jalankan game ($(MAIN_CLASS))"
+	@echo "make preview  - validasi & tampilkan map, simulasi Switch (MAP=path opsional)"
+	@echo "make test     - jalankan self-test Map & Infra, Player & Bomb, Enemy & Boss"
+	@echo "make sprites  - buat sprite pengganti di assets/ (file yang sudah ada tidak ditimpa)"
+	@echo "make clean    - hapus hasil build"
 
-run: ## Menjalankan program (otomatis compile jika ada perubahan)
-	$(GRADLEW) run
+build:
+	@mkdir -p $(OUT_DIR)
+	$(JAVAC) $(JFLAGS) -d $(OUT_DIR) $(SOURCES) $(STUB_SOURCES)
+	@echo "Build selesai -> $(OUT_DIR)"
 
-test: ## Menjalankan unit test dan integration test
-	$(GRADLEW) test
+run: build
+	$(JAVA) -cp $(OUT_DIR) $(MAIN_CLASS)
 
-clean: ## Menghapus folder build
-	$(GRADLEW) clean
+test-build: build
+	@mkdir -p $(TEST_OUT)
+	$(JAVAC) $(JFLAGS) -cp $(OUT_DIR) -d $(TEST_OUT) $(TEST_SOURCES)
 
-rebuild: clean build ## Build ulang dari awal
+preview: test-build
+	$(JAVA) -cp $(OUT_DIR)$(CP_SEP)$(TEST_OUT) model.map.MapPreview $(MAP)
+
+test: test-build
+	$(JAVA) -cp $(OUT_DIR)$(CP_SEP)$(TEST_OUT) model.map.MapInfraSelfTest
+	$(JAVA) -cp $(OUT_DIR)$(CP_SEP)$(TEST_OUT) model.player.PlayerBombSelfTest
+	$(JAVA) -cp $(OUT_DIR)$(CP_SEP)$(TEST_OUT) model.enemy.EnemySelfTest
+
+sprites: test-build
+	$(JAVA) -Djava.awt.headless=true -cp $(OUT_DIR)$(CP_SEP)$(TEST_OUT) view.SpriteExport assets
+
+clean:
+	rm -rf build
+
+gradle-build:
+	./gradlew build
+
+gradle-run:
+	./gradlew run
