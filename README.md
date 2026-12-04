@@ -101,12 +101,12 @@ Pilihan **Testing Mode** di menu utama memulai permainan 1 pemain dengan waktu y
 
 ## Pembagian Tugas
 
-| Anggota | Peran | Tugas | Konsep OOP | Design Pattern | Koordinator |
-|---|---|---|---|---|---|
-| Muhammad Daffa Aprilianto | Core, Flow & UI | F00.1, F00.2, F00.4 Inisialisasi & Restart, F08 Score, F09 Menu, Game Loop, Pause, Win/Lose, UI/Display Manager (GUI) | Concurrency, Exceptions | State | Integration Test |
-| Nathanael Louis Cahyono | Player, Bomb & Power-Up | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up | Inheritance, Polymorphism | Factory | Class Diagram |
-| Agastya Tristan Dhaniswara | Enemy & Boss | F05.1–F05.2 Enemy Patrol/Chase, F05.3.1 Aturan Umum Boss, F05.3.6 Cerberus & Altair | Abstract Class, Polymorphism | Strategy | Log Activity |
-| Ragawa Bhramastya Aquila Saksono | Map, Input & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, paket model.common, setup repository, Gradle, Makefile, config | Generics, Collections | Observer, Command | Buklet & README |
+| Anggota | Peran | Tugas | Konsep OOP | Design Pattern |
+|---|---|---|---|---|
+| Muhammad Daffa Aprilianto | Core, Flow & UI | F00.1, F00.2, F00.4 Inisialisasi & Restart, F08 Score, F09 Menu, Game Loop, Pause, Win/Lose, UI/Display Manager (GUI) | Concurrency, Exceptions | State |
+| Nathanael Louis Cahyono | Player, Bomb & Power-Up | F01 Player, F02 Bomb (Normal, Pumped, Remote), F03 Explosion, F06 Power-Up | Inheritance, Polymorphism | Factory |
+| Agastya Tristan Dhaniswara | Enemy & Boss | F05.1–F05.2 Enemy Patrol/Chase, F05.3.1 Aturan Umum Boss, F05.3.6 Cerberus & Altair | Abstract Class, Polymorphism | Strategy |
+| Ragawa Bhramastya Aquila Saksono | Map, Input & Infra | F00.3 Validasi Map, F04 Block, F07.1–F07.2 Aturan & Legenda Map, F07.3.5 Switch, Gate, Laser Trap, paket model.common, setup repository, Gradle, Makefile, config | Generics, Collections | Observer, Command |
 
 **Tugas bonus:**
 
