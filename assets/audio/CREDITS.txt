@@ -1,0 +1,8 @@
+Audio Nangor Blast (bonus kreativitas)
+
+music_menu.wav   : "God of War Theme 8-Bit", disediakan kelompok (dipakai di menu, How to Play, pilih karakter)
+music_pause.wav  : "Campfire 8-bit", disediakan kelompok (dipakai di layar pause)
+music_ingame.wav, music_win.wav, music_lose.wav, sfx_*.wav :
+                   komposisi dan efek chiptune original, dibuat khusus untuk game ini
+
+Format: WAV PCM 16-bit mono 22050 Hz (bisa diputar Java Sound tanpa library tambahan).

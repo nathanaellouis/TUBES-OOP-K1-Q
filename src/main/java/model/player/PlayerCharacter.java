@@ -19,15 +19,7 @@ public enum PlayerCharacter {
         this.spriteKey = spriteKey;
     }
 
-    public String getDisplayName() {
-        return displayName; 
-    }
-
-    public String getTitle() { 
-        return title; 
-    }
-
-    public String getSpriteKey() { 
-        return spriteKey; 
-    }
+    public String getDisplayName() { return displayName; }
+    public String getTitle()       { return title; }
+    public String getSpriteKey()   { return spriteKey; }
 }
