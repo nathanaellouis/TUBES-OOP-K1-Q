@@ -11,10 +11,6 @@ repositories {
 }
 
 dependencies {
-    // Logging terstruktur (Pedoman poin 7). Kode Map & Infra memakai System.Logger,
-    // yang otomatis diteruskan ke SLF4J kalau binding di bawah dipasang.
-    implementation 'org.slf4j:slf4j-api:2.0.16'
-    runtimeOnly 'org.slf4j:slf4j-simple:2.0.16'
 }
 
 sourceSets {

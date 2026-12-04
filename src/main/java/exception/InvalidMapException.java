@@ -2,6 +2,14 @@ package exception;
 
 import java.util.List;
 
+/**
+ * Map berhasil dibaca tapi melanggar aturan F00.3 / F07.1.
+ * Menyimpan SEMUA pelanggaran sekaligus, bukan hanya yang pertama, supaya
+ * pembuat map bisa memperbaiki semuanya dalam satu kali jalan.
+ *
+ * Turunan MapLoadException, sehingga pemanggil cukup menangkap satu jenis
+ * exception kalau tidak perlu membedakan.
+ */
 public class InvalidMapException extends MapLoadException {
 
     private final List<String> violations;
