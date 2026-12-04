@@ -1,0 +1,67 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'k01q'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java']
+            // Stub (GameWorld, InputAction, Player, BombType) dipakai per file,
+            // hanya selama kelas aslinya belum ada di src/main/java.
+            srcDir 'stubs'
+            exclude { details ->
+                !details.directory &&
+                        details.file.path.contains("${File.separator}stubs${File.separator}") &&
+                        file("src/main/java/${details.relativePath}").exists()
+            }
+        }
+    }
+    test {
+        java {
+            srcDirs = ['src/test/java']
+        }
+    }
+}
+
+application {
+    mainClass = 'core.Main'
+}
+
+// Target Java 17 dengan JDK apa pun >= 17 yang terpasang (tanpa unduh toolchain).
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+// Self-test modul Map & Infra (tanpa JUnit, agar bisa dijalankan offline).
+tasks.register('selfTest', JavaExec) {
+    group = 'verification'
+    description = 'Menjalankan MapInfraSelfTest'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'model.map.MapInfraSelfTest'
+    workingDir = projectDir
+}
+
+tasks.register('mapPreview', JavaExec) {
+    group = 'application'
+    description = 'Validasi dan tampilkan map'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'model.map.MapPreview'
+    workingDir = projectDir
+}
+
+tasks.named('run') {
+    workingDir = projectDir
+    standardInput = System.in
+}

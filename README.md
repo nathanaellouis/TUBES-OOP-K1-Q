@@ -41,6 +41,8 @@ Program menggunakan antarmuka grafis (GUI) berbasis Java Swing dengan arsitektur
 │   ├── main/java/  # Source code (core, model, view, controller)
 │   └── test/java/  # Unit test & integration test
 ├── config/         # File konfigurasi dan data map (mis. black_fortress.txt, game.properties)
+├── assets/         # Sprite GUI <key>.png (aset tim 64x64, diperkecil otomatis ke tile 48 px saat dimuat)
+│   └── ui/         # Latar menu, pause, How to Play, layar akhir, dan plakat tombol (dari mockup tim)
 ├── doc/            # Dokumen tugas besar (PDF): pembagian tugas, class diagram, buklet, log activity
 ├── Makefile        # Otomatisasi build, run, test, dan clean
 └── README.md
@@ -52,9 +54,10 @@ Jalankan perintah berikut dari root repository.
 
 | Perintah | Fungsi |
 |---|---|
-| `make build` | Melakukan kompilasi dan membuat file `.jar` |
+| `make build` | Melakukan kompilasi ke `build/make/classes` (javac, tanpa internet) |
 | `make run` | Menjalankan program |
-| `make test` | Menjalankan seluruh test |
+| `make test` | Menjalankan self-test Map & Infra, Player & Bomb, dan Enemy & Boss |
+| `make sprites` | Membuat sprite pengganti di `assets/` (file yang sudah ada tidak ditimpa) |
 | `make clean` | Menghapus hasil build |
 
 Contoh:
@@ -81,14 +84,18 @@ Tujuan permainan: kalahkan seluruh Normal Enemy, Cerberus, dan Altair, kemudian 
 |---|---|---|
 | Bergerak | W / A / S / D | ↑ / ← / ↓ / → |
 | Pasang bomb | B | L |
-| Pilih Normal Bomb | F | J |
+| Pilih Normal Bomb | F | I |
 | Pilih Pumped Bomb | E | K |
-| Pilih Remote Bomb (setelah mendapat Remote Detonator) | R | I |
+| Pilih Remote Bomb (setelah mendapat Remote Detonator) | R | J |
 | Detonasi Remote Bomb | Q | H |
 | Tendang bomb (Bomb Kick) | Berjalan ke arah bomb | Berjalan ke arah bomb |
 | Pause | Esc | Esc |
 
 Normal Bomb dipilih secara default ketika permainan dimulai. Jenis bomb yang sedang dipilih ditampilkan di HUD.
+
+### Testing Mode
+
+Pilihan **Testing Mode** di menu utama memulai permainan 1 pemain dengan waktu yang tidak dibatasi (HUD menampilkan `TESTING` di tempat timer) dan 10 nyawa. Mode ini disediakan untuk mencoba boss dan mekanik lain tanpa tekanan waktu; aturan permainan lainnya tetap sama.
 
 ## Pembagian Tugas
 
@@ -121,7 +128,7 @@ Class diagram, buklet, log activity, dan testing dikerjakan bersama.
 | F02 | Bomb (Normal, Pumped, Remote) | Belum dikerjakan |
 | F03 | Explosion | Belum dikerjakan |
 | F04 | Block (Indestructible, Destructible) | Belum dikerjakan |
-| F05 | Enemy (Patrol, Chase) & Boss (Cerberus, Altair) | Belum dikerjakan |
+| F05 | Enemy (Patrol, Chase) & Boss (Cerberus, Altair) | Selesai |
 | F06 | Power-Up | Belum dikerjakan |
 | F07 | Map Black Fortress (Switch, Gate, Laser Trap) | Belum dikerjakan |
 | F08 | Score | Belum dikerjakan |

@@ -1,0 +1,17 @@
+// Map Type E: Black Fortress (F07.3.5), kelompok K1-Q
+// Legenda F07.2. Spasi dan '|' diabaikan oleh MapLoader.
+// @drop <baris> <kolom> <simbol>: Power-Up jaminan dari Destructible Block (1-based, sama seperti tabel spesifikasi).
+// Remote Detonator jaminan (F06.3.9) diletakkan di block D pada baris 2 kolom 5, jalur pertama yang dilewati Player.
+@name Black Fortress
+@drop 2 5 r
+
+##############
+#P..D...L...X#
+#.##.##.##.E.#
+#.E.S..G..L..#
+###.###.###..#
+#D..L...D.E..#
+#.##.###.##..#
+#...S..G.B...#
+#E....D....E.#
+##############
