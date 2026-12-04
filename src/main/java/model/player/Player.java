@@ -20,8 +20,8 @@ public class Player extends Entity implements Damageable, Updatable {
     public static final int MAX_CAPACITY = 3;
     public static final int MAX_RANGE = 5;
     public static final double MAX_SPEED_BONUS = 1.0;
+    public static final double BASE_SPEED = 3.0;
     private static final double INVULNERABLE_DURATION = 1.5;
-
     private int playerId;
     private Position spawnPosition;
     private Direction direction;
@@ -51,7 +51,7 @@ public class Player extends Entity implements Damageable, Updatable {
         this.bombCapacity = 1;
         this.activeBombs = 0;
         this.blastRange = 1;
-        this.baseSpeed = 4.0;
+        this.baseSpeed = BASE_SPEED;
         this.speed = this.baseSpeed;
         this.moveCooldown = 0.0;
         this.invulnerable = false;
@@ -185,7 +185,6 @@ public class Player extends Entity implements Damageable, Updatable {
             lives = 0;
             deactivate();
         } else {
-            resetToSpawn();
             invulnerable = true;
             invulnerableTimer = INVULNERABLE_DURATION;
             needsRespawn = true;
@@ -203,10 +202,11 @@ public class Player extends Entity implements Damageable, Updatable {
         }
 
         Position target = this.spawnPosition;
-        if (w != null && w.getCurrentMap() != null && (w.isBlocked(target) || w.isOccupied(target))) {
+        if (w != null && w.getCurrentMap() != null
+                && (w.isBlocked(target) || isOccupiedByOther(target, w))) {
             Optional<Position> freeTile = w.getCurrentMap().findNearestWalkable(
                     this.spawnPosition,
-                    pos -> !w.isBlocked(pos) && !w.isOccupied(pos)
+                    pos -> !w.isBlocked(pos) && !isOccupiedByOther(pos, w)
             );
             if (freeTile.isPresent()) {
                 target = freeTile.get();
@@ -217,6 +217,15 @@ public class Player extends Entity implements Damageable, Updatable {
         this.invulnerable = true;
         this.invulnerableTimer = INVULNERABLE_DURATION;
         this.needsRespawn = false;
+    }
+
+    private boolean isOccupiedByOther(Position pos, GameWorld w) {
+        for (Player other : w.getAlivePlayers()) {
+            if (other != this && other.getPosition().equals(pos)) {
+                return true;
+            }
+        }
+        return w.getEnemies().anyAt(pos) || w.getBombs().anyAt(pos);
     }
 
     public void onBombFinished() {
@@ -311,6 +320,13 @@ public class Player extends Entity implements Damageable, Updatable {
 
     public int getLives() {
         return lives;
+    }
+
+    public void setStartingLives(int lives) {
+        if (lives <= 0) {
+            throw new IllegalArgumentException("Nyawa awal harus positif");
+        }
+        this.lives = lives;
     }
 
     public int getBombCapacity() {

@@ -4,16 +4,19 @@ import core.GameWorld;
 import exception.InvalidActionException;
 import java.lang.reflect.Field;
 import model.bomb.Bomb;
+import model.bomb.BombFactory;
 import model.bomb.Explosion;
 import model.bomb.NormalBomb;
 import model.bomb.PumpedBomb;
 import model.bomb.RemoteBomb;
 import model.common.Direction;
 import model.common.Position;
+import model.map.FloorTile;
 import model.map.GameConfig;
 import model.map.GameMap;
 import model.map.MapDefinition;
 import model.map.MapLoader;
+import model.powerup.BombUp;
 import model.powerup.FireUp;
 import model.powerup.Heart;
 import model.powerup.PowerUp;
@@ -21,10 +24,8 @@ import model.powerup.PowerUpFactory;
 import model.powerup.PowerUpType;
 import model.powerup.RemoteDetonator;
 import model.powerup.SpeedUp;
-import model.bomb.BombFactory;
 
 public class PlayerBombSelfTest {
-
     private static int passed = 0;
     private static int failed = 0;
 
@@ -57,7 +58,6 @@ public class PlayerBombSelfTest {
         GameWorld world = new GameWorld();
         try {
             MapLoader loader = new MapLoader();
-            // Layout 14x10 sederhana untuk tes lokal
             String[] baris = {
                 "##############",
                 "#P...........#",
@@ -106,15 +106,12 @@ public class PlayerBombSelfTest {
             }
             cek(gagalPasangKedua, "Lempar InvalidActionException saat kapasitas bomb penuh");
 
-            // Player bisa keluar dari petak bomb yang baru ia pasang
             boolean bisaKeluar = p1.move(Direction.RIGHT, world);
             cek(bisaKeluar && p1.getPosition().equals(new Position(2, 1)), "Player keluar dari petak bomb ke (2,1)");
 
-            // Setelah keluar, player tidak boleh masuk lagi ke petak bomb aktif
             boolean bisaMasukLagi = p1.move(Direction.LEFT, world);
             cek(!bisaMasukLagi && p1.getPosition().equals(new Position(2, 1)), "Player tidak bisa masuk lagi ke petak bomb");
 
-            // Saat bomb meledak, activeBombs kembali berkurang
             b1.trigger(world);
             cek(p1.getActiveBombs() == 0, "activeBombs kembali 0 setelah bomb meledak");
         } catch (InvalidActionException e) {
@@ -124,8 +121,8 @@ public class PlayerBombSelfTest {
 
     private static void testJenisBombDanFactory() {
         Player owner = new Player(1, new Position(2, 2));
-        owner.increaseRange(); // range jadi 2
-        owner.increaseRange(); // range jadi 3
+        owner.increaseRange();
+        owner.increaseRange();
 
         Bomb normal = BombFactory.create(BombType.NORMAL, owner, new Position(2, 2));
         Bomb pumped = BombFactory.create(BombType.PUMPED, owner, new Position(2, 2));
@@ -167,7 +164,7 @@ public class PlayerBombSelfTest {
         cek(p.getBlastRange() == 5, "Blast range dibatasi maksimal 5");
         cek(p.getLives() == 5, "Nyawa dibatasi maksimal 5");
         cek(p.isRemoteUnlocked(), "Remote Detonator terbuka");
-        cek(p.getSpeed() <= 8.0001, "Kecepatan dibatasi maksimal +100% dari baseSpeed (4.0 -> 8.0)");
+        cek(p.getSpeed() <= Player.BASE_SPEED * 2 + 0.0001, "Kecepatan dibatasi maksimal +100% dari baseSpeed");
     }
 
     private static void testTriggerSekaliSaja() {
@@ -191,11 +188,9 @@ public class PlayerBombSelfTest {
             Bomb bomb = BombFactory.create(BombType.NORMAL, p, new Position(3, 1));
             world.addBomb(bomb);
 
-            // p berada di (2, 1), menghadap ke kanan ke bomb di (3, 1)
             boolean ditendang = p.tryKick(Direction.RIGHT, world);
             cek(ditendang && bomb.isSliding(), "Player berhasil menendang bomb ke kanan");
 
-            // Majukan langkah geser bomb
             for (int i = 0; i < 5; i++) {
                 paksaCooldownSlideHabis(bomb);
                 bomb.updateSlide(world);
