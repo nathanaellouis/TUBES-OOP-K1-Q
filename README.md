@@ -28,7 +28,7 @@ Program menggunakan antarmuka grafis (GUI) berbasis Java Swing dengan arsitektur
 
 ## Kebutuhan Sistem
 
-- Java Development Kit (JDK) 21 atau lebih baru
+- Java Development Kit (JDK) 17 atau lebih baru
 - Gradle (sudah disertakan melalui Gradle Wrapper `gradlew`, tidak perlu instalasi terpisah)
 - GNU Make
 - Sistem operasi Windows, Linux, atau macOS dengan dukungan tampilan grafis
@@ -42,8 +42,9 @@ Program menggunakan antarmuka grafis (GUI) berbasis Java Swing dengan arsitektur
 │   └── test/java/  # Unit test & integration test
 ├── config/         # File konfigurasi dan data map (mis. black_fortress.txt, game.properties)
 ├── assets/         # Sprite GUI <key>.png (aset tim 64x64, diperkecil otomatis ke tile 48 px saat dimuat)
-│   └── ui/         # Latar menu, pause, How to Play, layar akhir, dan plakat tombol (dari mockup tim)
-├── doc/            # Dokumen tugas besar (PDF): pembagian tugas, class diagram, buklet, log activity
+│   ├── audio/      # Musik dan efek suara (.wav), kredit di CREDITS.txt
+│   └── fonts/      # Font Cinzel dan EB Garamond (lisensi OFL)
+├── doc/            # Class diagram & pembagian tugas (PDF), MAP_INFRA.md, spesifikasi/
 ├── Makefile        # Otomatisasi build, run, test, dan clean
 └── README.md
 ```
@@ -56,6 +57,7 @@ Jalankan perintah berikut dari root repository.
 |---|---|
 | `make build` | Melakukan kompilasi ke `build/make/classes` (javac, tanpa internet) |
 | `make run` | Menjalankan program |
+| `make preview` | Memvalidasi dan menampilkan map, lalu menyimulasikan Switch (`MAP=path` opsional) |
 | `make test` | Menjalankan self-test Map & Infra, Player & Bomb, dan Enemy & Boss |
 | `make sprites` | Membuat sprite pengganti di `assets/` (file yang sudah ada tidak ditimpa) |
 | `make clean` | Menghapus hasil build |
@@ -123,25 +125,25 @@ Class diagram, buklet, log activity, dan testing dikerjakan bersama.
 
 | Kode | Fitur | Status |
 |---|---|---|
-| F00 | Inisialisasi Permainan, Validasi Map, Restart | Belum dikerjakan |
-| F01 | Player | Belum dikerjakan |
-| F02 | Bomb (Normal, Pumped, Remote) | Belum dikerjakan |
-| F03 | Explosion | Belum dikerjakan |
-| F04 | Block (Indestructible, Destructible) | Belum dikerjakan |
+| F00 | Inisialisasi Permainan, Validasi Map, Restart | Selesai |
+| F01 | Player | Selesai |
+| F02 | Bomb (Normal, Pumped, Remote) | Selesai |
+| F03 | Explosion | Selesai |
+| F04 | Block (Indestructible, Destructible) | Selesai |
 | F05 | Enemy (Patrol, Chase) & Boss (Cerberus, Altair) | Selesai |
-| F06 | Power-Up | Belum dikerjakan |
-| F07 | Map Black Fortress (Switch, Gate, Laser Trap) | Belum dikerjakan |
-| F08 | Score | Belum dikerjakan |
-| F09 | Game Flow (Menu, Game State, Game Process, Game Over, Pause) | Belum dikerjakan |
+| F06 | Power-Up | Selesai |
+| F07 | Map Black Fortress (Switch, Gate, Laser Trap) | Selesai |
+| F08 | Score | Selesai |
+| F09 | Game Flow (Menu, Game State, Game Process, Game Over, Pause) | Selesai |
 
 ### Fitur Bonus
 
 | Kode | Fitur | Status |
 |---|---|---|
-| B01 | GUI (Java Swing, MVC) | Belum dikerjakan |
-| B02 | Bomb Kick | Belum dikerjakan |
-| B04 | Local Multiplayer (Co-op) | Belum dikerjakan |
-| B05 | Design Pattern (State, Factory, Strategy, Observer, Command) | Belum dikerjakan |
+| B01 | GUI (Java Swing, MVC) | Selesai |
+| B02 | Bomb Kick | Selesai |
+| B04 | Local Multiplayer (Co-op) | Selesai |
+| B05 | Design Pattern (State, Factory, Strategy, Observer, Command) | Selesai |
 
 ## Penerapan Konsep OOP
 
