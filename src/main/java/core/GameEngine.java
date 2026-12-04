@@ -24,7 +24,6 @@ import model.player.PlayerCharacter;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
-/** Pusat kendali permainan. Perilaku per kondisi diserahkan ke GameState. */
 public class GameEngine {
     private static final Path CONFIG_PATH = Path.of("config", "game.properties");
 
@@ -35,19 +34,16 @@ public class GameEngine {
     private final GameTimer timer = new GameTimer();
     private final GameLoopManager loopManager = new GameLoopManager(this);
     private GameMode mode = GameMode.SINGLE_PLAYER;
-    /** Testing Mode: waktu tidak dibatasi dan tiap pemain mulai dengan {@link #TEST_LIVES} nyawa. */
     public static final int TEST_LIVES = 10;
     private volatile boolean testMode;
     private volatile boolean running = true;
     private volatile String lastMessage = "";
-    // [Bonus] karakter pilihan tiap pemain (index 0 = P1, 1 = P2); hanya memengaruhi tampilan
     private final PlayerCharacter[] characters = { PlayerCharacter.KRATOS, PlayerCharacter.ATREUS };
 
     public GameEngine() {
         changeState(new MenuState(this));
     }
 
-    /** Ganti state: keluar dari yang lama, masuk ke yang baru. */
     public synchronized void changeState(GameState next) {
         if (currentState != null) {
             currentState.exit();
@@ -56,16 +52,14 @@ public class GameEngine {
         currentState.enter();
     }
 
-    /** Semua input masuk ke sini, lalu diteruskan ke state aktif. */
     public synchronized void handleInput(InputAction a) {
         lastMessage = "";
         try {
             currentState.handleInput(a);
         } catch (InvalidInputException e) {
-            lastMessage = e.getMessage(); // ditampilkan GUI, game tidak berhenti
+            lastMessage = e.getMessage();
         }
     }
-    /** Input milik pemain tertentu (layar pilih karakter, co-op memilih bersamaan). */
     public synchronized void handlePlayerInput(int player, InputAction a) {
         lastMessage = "";
         try {
@@ -75,17 +69,14 @@ public class GameEngine {
         }
     }
 
-    /** Dipakai GUI untuk menampilkan pesan, misal tombol tidak dikenal di menu (F09.1.2 #6). */
     public void showMessage(String msg) {
         lastMessage = msg;
     }
 
-    /** Dipanggil berkala oleh loop, diteruskan ke state aktif. */
     public synchronized void update(double dt) {
         currentState.update(dt);
     }
 
-    /** [Bonus] buka layar pilih karakter untuk mode ini. */
     public synchronized void chooseCharacters(GameMode mode) {
         changeState(new CharacterSelectState(this, mode));
     }
@@ -95,7 +86,6 @@ public class GameEngine {
         characters[1] = p2;
     }
 
-    /** Karakter pemain dengan id 1 atau 2. */
     public PlayerCharacter getCharacter(int playerId) {
         return characters[playerId == 2 ? 1 : 0];
     }
@@ -105,7 +95,7 @@ public class GameEngine {
         try {
             fresh = WorldFactory.create(loadMap(), mode);
         } catch (MapLoadException e) {
-            showMessage(e.getMessage()); // F00.3.7: tampilkan pesan, permainan tidak dimulai
+            showMessage(e.getMessage());
             return;
         }
         if (testMode) {
@@ -115,10 +105,10 @@ public class GameEngine {
         scoreManager.reset();
         timer.reset();
         timer.setUnlimited(testMode);
-        commandQueue.clear();     // buang aksi sisa permainan lama
+        commandQueue.clear();
         world = fresh;
         changeState(new PlayingState(this));
-        loopManager.startAll(); // hanya mulai sekali, berikutnya diabaikan
+        loopManager.startAll();
     }
 
     private GameMap loadMap() throws MapLoadException {
@@ -126,12 +116,10 @@ public class GameEngine {
         return new MapLoader().loadMap(config.getMapPath(), config);
     }
 
-    /** Dipanggil KeyboardController (thread GUI). Tidak memblok. */
     public void submitCommand(Command c) {
         commandQueue.offer(c);
     }
 
-    /** Dipanggil PlayerActionLoop. Mengembalikan null kalau antrean kosong. */
     public Command pollCommand() {
         return commandQueue.poll();
     }
@@ -141,7 +129,6 @@ public class GameEngine {
     public synchronized void restart()    { startNewGame(mode); }
     public synchronized void backToMenu() { changeState(new MenuState(this)); }
 
-    /** F09.4: cek kalah dulu, lalu menang. Dipanggil dari PlayingState.update. */
     public synchronized void checkGameOver() {
         if (isLose()) {
             changeState(new LoseState(this));
@@ -175,7 +162,6 @@ public class GameEngine {
     public GameWorld getWorld()                      { return world; }
     public GameMode getMode()                        { return mode; }
     public boolean isTestMode()                      { return testMode; }
-    /** Dipilih dari menu sebelum layar pilih karakter; berlaku sampai permainan baru dari menu. */
     public void setTestMode(boolean testMode)        { this.testMode = testMode; }
     public ScoreManager getScoreManager()            { return scoreManager; }
     public GameTimer getTimer()                      { return timer; }

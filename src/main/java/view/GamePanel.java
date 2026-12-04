@@ -26,30 +26,22 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 
-/** Area peta 14 x 10 tile: terrain, efek serangan boss di lantai, entity, lalu efek serangan di udara. */
 public class GamePanel extends JPanel {
     public static final int TILE_SIZE = 48;
     public static final int COLS = 14;
     public static final int ROWS = 10;
 
-    /** Kecepatan geser gambar untuk entity tanpa kecepatan sendiri (bomb yang ditendang), petak/detik. */
     private static final double DEFAULT_GLIDE = 8.0;
 
     private final GameEngine engine;
     private final SpriteManager sprites;
-    // Posisi gambar (dalam petak, pecahan) per entity; logika game tetap per petak. Hanya diakses thread GUI.
     private final Map<Entity, double[]> shown = new WeakHashMap<>();
     private long lastFrameNanos = System.nanoTime();
     private double frameDt;
     private final BossAttackFx attackFx;
-    // Arah hadap terakhir enemy (model tidak menyimpannya), diturunkan dari arah geraknya.
     private final Map<Entity, Direction> facing = new WeakHashMap<>();
-    /** Urutan frame jalan: langkah kiri, diam, langkah kanan, diam. */
     private static final int[] WALK_CYCLE = { 1, 0, 2, 0 };
-    // Kanvas efek beresolusi piksel seni (1/P ukuran layar): bentuk apa pun yang digambar di sini
-    // otomatis kotak-kotak seperti sprite, lalu diperbesar tanpa penghalusan.
     private final BufferedImage fxLayer = new BufferedImage(COLS * 16, ROWS * 16, BufferedImage.TYPE_INT_ARGB);
-    /** Siluet sprite (semua piksel buram diberi satu warna) untuk glow boss yang sedang pusing, per key sprite. */
     private final Map<String, BufferedImage> glowCache = new HashMap<>();
     private static final Color GLOW_OUTER = new Color(255, 214, 92);
     private static final Color GLOW_INNER = new Color(255, 236, 150, 40);
@@ -123,8 +115,6 @@ public class GamePanel extends JPanel {
         double t = System.nanoTime() / 1e9;
         w.getPowerUps().getActive().forEach(e -> draw(g, e.getSpriteKey(), e.getPosition()));
         for (var b : w.getBombs().getActive()) {
-            // Bomb berdenyut dengan melompat satu piksel seni (tanpa diskalakan, supaya piksel tetap tajam)
-            // dan sumbunya berkedip (frame _1).
             double[] at = glide(b, DEFAULT_GLIDE);
             int hop = (t * 4) % 1 < 0.5 ? 0 : -BossAttackFx.P;
             String key = frame(b.getSpriteKey(), (int) (t * 6) % 2);
@@ -140,17 +130,12 @@ public class GamePanel extends JPanel {
             drawWalker(g, e, e.getSpeed(), t);
         }
         for (Player p : w.getAlivePlayers()) {
-            // Berkedip saat invulnerable setelah respawn.
             if (!p.isInvulnerable() || (System.currentTimeMillis() / 150) % 2 == 0) {
                 drawWalker(g, p, p.getSpeed(), t);
             }
         }
     }
 
-    /**
-     * Entity yang berjalan: digeser halus antar-petak dengan animasi langkah sesuai arah hadap.
-     * Boss (tanpa frame arah) memakai animasi diam 2 frame.
-     */
     private void drawWalker(Graphics2D g, Entity e, double tilesPerSecond, double t) {
         double[] at = glide(e, tilesPerSecond);
         Position target = e.getPosition();
@@ -168,14 +153,11 @@ public class GamePanel extends JPanel {
             dir = facing.getOrDefault(e, Direction.DOWN);
         }
         int step = moving ? WALK_CYCLE[(int) (t * 8) % WALK_CYCLE.length] : 0;
-        // [Bonus] sprite player mengikuti karakter yang dipilih di layar pilih karakter
         String base = e instanceof Player pl ? engine.getCharacter(pl.getPlayerId()).getSpriteKey() : e.getSpriteKey();
         String walkKey = base + "_" + dir.name().toLowerCase() + "_" + step;
         String key = sprites.has(walkKey) ? walkKey : frame(e.getSpriteKey(), (int) (t * 3) % 2);
         int x = px(at[0]);
         int y = px(at[1]);
-        // Boss yang bisa di-hit berkedip glow: siluet emas setebal satu piksel seni di sekeliling
-        // sprite, lalu sprite disinari tipis dari atas. Mati-nyala tiap 150 ms.
         boolean glow = e instanceof BossEnemy b && b.isVulnerable() && (System.nanoTime() / 150_000_000L) % 2 == 0;
         int p = BossAttackFx.P;
         if (glow) {
@@ -190,7 +172,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    /** Sprite berukuran tile yang setiap piksel buramnya diganti warna c (alfa c dipakai apa adanya). */
     private BufferedImage silhouette(String key, Color c) {
         return glowCache.computeIfAbsent(key + "#" + c.getRGB() + "#" + c.getAlpha(), k -> {
             BufferedImage out = new BufferedImage(TILE_SIZE, TILE_SIZE, BufferedImage.TYPE_INT_ARGB);
@@ -212,17 +193,11 @@ public class GamePanel extends JPanel {
         });
     }
 
-    /** Frame ke-n animasi sederhana: n = 0 key aslinya, selain itu key_n kalau gambarnya ada. */
     private String frame(String key, int n) {
         String candidate = key + "_" + n;
         return n == 0 || !sprites.has(candidate) ? key : candidate;
     }
 
-    /**
-     * Majukan posisi gambar entity menuju petak logisnya dengan kecepatan entity itu,
-     * sehingga satu langkah selesai tepat saat langkah berikutnya boleh dimulai.
-     * Lompatan jauh (respawn, entity baru) langsung ditempatkan tanpa animasi.
-     */
     private double[] glide(Entity e, double tilesPerSecond) {
         Position p = e.getPosition();
         double[] at = shown.get(e);
@@ -241,7 +216,6 @@ public class GamePanel extends JPanel {
         return from < to ? Math.min(to, from + step) : Math.max(to, from - step);
     }
 
-    /** Posisi petak (pecahan) ke piksel layar, dikunci ke grid piksel seni supaya sprite tetap tajam. */
     private static int px(double tiles) {
         return (int) Math.round(tiles * TILE_SIZE / BossAttackFx.P) * BossAttackFx.P;
     }
@@ -253,7 +227,7 @@ public class GamePanel extends JPanel {
         fx.setComposite(AlphaComposite.SrcOver);
         fx.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         fx.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        fx.scale(1.0 / BossAttackFx.P, 1.0 / BossAttackFx.P); // kode efek tetap memakai koordinat layar
+        fx.scale(1.0 / BossAttackFx.P, 1.0 / BossAttackFx.P);
         return fx;
     }
 
@@ -262,7 +236,6 @@ public class GamePanel extends JPanel {
         g.drawImage(fxLayer, 0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE, null);
     }
 
-    /** Bar health di atas boss dan efek pusing saat boss rentan; ikut posisi gambar boss. */
     private void drawBossStatus(Graphics2D g, BossEnemy boss) {
         double[] at = shown.getOrDefault(boss, new double[] { boss.getPosition().x(), boss.getPosition().y() });
         int bx = px(at[0]);
@@ -280,10 +253,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    /**
-     * Efek pusing saat boss bisa di-hit: tiga bintang pixel berputar mengelilingi kepala boss.
-     * Bintang di sisi belakang orbit digambar lebih kecil dan redup supaya terasa melingkar.
-     */
     private static void drawDizzy(Graphics2D g, int bx, int by) {
         int p = BossAttackFx.P;
         double t = System.nanoTime() / 1e9;
@@ -297,7 +266,6 @@ public class GamePanel extends JPanel {
             int sx = (int) Math.round((cx + Math.cos(a) * rx) / p) * p;
             int sy = (int) Math.round((cy + Math.sin(a) * ry) / p) * p;
             if (Math.sin(a) > 0) {
-                // depan: bintang plus 3x3 piksel seni berbingkai gelap, inti putih
                 g.setColor(dark);
                 g.fillRect(sx - 2 * p, sy - p, 5 * p, 3 * p);
                 g.fillRect(sx - p, sy - 2 * p, 3 * p, 5 * p);
@@ -307,7 +275,6 @@ public class GamePanel extends JPanel {
                 g.setColor(new Color(255, 252, 228));
                 g.fillRect(sx, sy, p, p);
             } else {
-                // belakang: lebih kecil dan redup
                 g.setColor(new Color(176, 140, 52));
                 g.fillRect(sx - p, sy, 3 * p, p);
                 g.fillRect(sx, sy - p, p, 3 * p);
@@ -315,10 +282,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    /**
-     * Pintu exit tertutup (bergembok, lampu merah) selama masih ada musuh atau boss,
-     * terbuka (lampu hijau) setelah semuanya kalah, sesuai syarat menang F05.3.
-     */
     private String exitAware(String spriteKey) {
         if (!spriteKey.equals("tile_exit")) {
             return spriteKey;
@@ -326,7 +289,6 @@ public class GamePanel extends JPanel {
         return engine.getWorld().allEnemiesDefeated() ? "exit_open" : "exit_locked";
     }
 
-    /** Setelah pintu terbuka: bingkai hijau berkedip dan panah pixel memantul di atas pintu sebagai penunjuk. */
     private void drawExitGuide(Graphics2D g) {
         GameWorld w = engine.getWorld();
         GameMap map = w.getCurrentMap();

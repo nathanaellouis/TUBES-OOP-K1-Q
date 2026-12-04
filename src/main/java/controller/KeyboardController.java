@@ -27,24 +27,16 @@ import java.util.Optional;
 import java.util.Set;
 import javax.swing.Timer;
 
-/**
- * Menerjemahkan tombol keyboard.
- * Di menu/pause/game over: tombol -> InputAction -> GameEngine.handleInput.
- * Saat main: tombol -> ControlScheme -> Command -> antrean (diproses PlayerActionLoop).
- */
 public class KeyboardController implements KeyListener {
     private final GameEngine engine;
-    private final List<ControlScheme> schemes = List.of(ControlScheme.player1(), ControlScheme.player2()); // [B04]
+    private final List<ControlScheme> schemes = List.of(ControlScheme.player1(), ControlScheme.player2());
     private static final Set<InputAction> MOVES =
             EnumSet.of(InputAction.MOVE_UP, InputAction.MOVE_DOWN, InputAction.MOVE_LEFT, InputAction.MOVE_RIGHT);
 
-    // Tombol gerak yang sedang ditahan, urut waktu tekan. Hanya diakses thread GUI.
     private final Set<Integer> heldMoves = new LinkedHashSet<>();
 
     public KeyboardController(GameEngine engine) {
         this.engine = engine;
-        // Tahan tombol = terus berjalan, tanpa bergantung pada auto-repeat keyboard OS
-        // (yang memberi jeda ~0,5 s setelah tekanan pertama). Langkah tetap dibatasi kecepatan player.
         new Timer(16, e -> repeatHeldMoves()).start();
     }
 
@@ -54,11 +46,10 @@ public class KeyboardController implements KeyListener {
             return;
         }
         List<Integer> latestFirst = new ArrayList<>(heldMoves);
-        Collections.reverse(latestFirst); // tombol terakhir ditekan didahulukan; yang lain jadi cadangan saat terhalang
+        Collections.reverse(latestFirst);
         latestFirst.forEach(this::handleGameplayKey);
     }
 
-    /** Dipanggil saat jendela kehilangan fokus, supaya karakter tidak terus berjalan sendiri. */
     public void releaseAll() {
         heldMoves.clear();
     }
@@ -74,7 +65,7 @@ public class KeyboardController implements KeyListener {
 
         if (state == GameStateType.PLAYING) {
             if (isMoveKey(key)) {
-                heldMoves.remove(key); // pindah ke urutan paling baru
+                heldMoves.remove(key);
                 heldMoves.add(key);
             }
             handleGameplayKey(key);
@@ -96,11 +87,6 @@ public class KeyboardController implements KeyListener {
         }
     }
 
-    /**
-     * [Bonus] Layar pilih karakter: tiap pemain memakai tombolnya sendiri secara bersamaan.
-     * P1: A/D pilih, B kunci. P2: Kiri/Kanan pilih, L kunci. Enter = kunci P1, Esc = batal/kembali.
-     * Main sendiri: kedua set tombol menggerakkan P1.
-     */
     private void handleCharacterSelectKey(int key) {
         if (key == KeyEvent.VK_ESCAPE) {
             engine.handleInput(InputAction.BACK);
@@ -124,7 +110,7 @@ public class KeyboardController implements KeyListener {
     }
 
     private void handleGameplayKey(int key) {
-        if (key == ControlScheme.PAUSE_KEY) {      // Esc: global untuk kedua pemain
+        if (key == ControlScheme.PAUSE_KEY) {
             engine.handleInput(InputAction.PAUSE);
             return;
         }
@@ -133,19 +119,17 @@ public class KeyboardController implements KeyListener {
             Optional<InputAction> action = scheme.resolve(key);
             if (action.isEmpty()) continue;
 
-            // Main sendiri: WASD dan panah sama-sama menggerakkan P1
             int index = engine.getMode() == GameMode.SINGLE_PLAYER ? 0 : scheme.getPlayerIndex();
             if (index >= players.size()) return;
 
             Player p = players.get(index);
-            if (!p.isAlive()) return;              // pemain yang sudah kalah tidak bisa beraksi
+            if (!p.isAlive()) return;
 
             toCommand(action.get(), p).ifPresent(engine::submitCommand);
             return;
         }
     }
 
-    /** Ubah aksi abstrak menjadi objek Command (Command Pattern). */
     private Optional<Command> toCommand(InputAction a, Player p) {
         return switch (a) {
             case MOVE_UP -> Optional.of(new MoveCommand(p, Direction.UP));
@@ -161,7 +145,6 @@ public class KeyboardController implements KeyListener {
         };
     }
 
-    /** Tombol untuk layar menu, pause, dan game over. */
     private Optional<InputAction> toMenuAction(int key) {
         return switch (key) {
             case KeyEvent.VK_UP, KeyEvent.VK_W -> Optional.of(InputAction.MENU_UP);

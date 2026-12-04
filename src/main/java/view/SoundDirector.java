@@ -31,18 +31,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * [Bonus kreativitas] Penentu lagu dan efek suara.
- *
- * Dipanggil tiap frame oleh GameWindow (thread GUI). Kelas ini hanya MEMBACA keadaan engine dan
- * dunia permainan lalu membandingkannya dengan frame sebelumnya (bomb baru, musuh hilang, nyawa
- * berkurang, dst.), jadi logika game di package core/model tidak perlu tahu soal suara (MVC).
- */
 public class SoundDirector {
     private final GameEngine engine;
     private final SoundManager sound;
 
-    // ---- layar & menu
     private GameStateType lastType;
     private GameState lastState;
     private GameWorld lastWorld;
@@ -52,7 +44,6 @@ public class SoundDirector {
     private final boolean[] lastLocked = new boolean[2];
     private String lastMessage = "";
 
-    // ---- dunia permainan (dibandingkan per frame)
     private Set<Bomb> bombs = identitySet();
     private Set<Explosion> explosions = identitySet();
     private Set<Enemy> enemies = identitySet();
@@ -78,7 +69,6 @@ public class SoundDirector {
         return Collections.newSetFromMap(new IdentityHashMap<>());
     }
 
-    /** Dipanggil tiap frame. */
     public void tick() {
         GameState state = engine.getCurrentState();
         GameStateType type = state.getType();
@@ -88,7 +78,7 @@ public class SoundDirector {
             onScreenChange(lastType, type, world != lastWorld);
         }
         if (state != lastState) {
-            remember(state);              // state baru: catat posisi awal tanpa bunyi
+            remember(state);
         } else {
             menuSounds(state);
         }
@@ -99,7 +89,7 @@ public class SoundDirector {
         lastMessage = msg;
 
         if (world != lastWorld) {
-            snapshot(world);              // permainan baru: catat isi dunia tanpa bunyi
+            snapshot(world);
             lastWorld = world;
         } else if (type == GameStateType.PLAYING) {
             worldSounds(world);
@@ -108,12 +98,9 @@ public class SoundDirector {
         lastState = state;
     }
 
-    // ------------------------------------------------------------------ lagu per layar
-
     private void onScreenChange(GameStateType from, GameStateType to, boolean newGame) {
         switch (to) {
             case MENU, CHARACTER_SELECT -> {
-                // menu, how to play, dan pilih karakter memakai lagu yang sama (tidak diulang dari awal)
                 sound.playMusic("music_menu", from == GameStateType.MENU || from == GameStateType.CHARACTER_SELECT);
                 if (from == GameStateType.MENU) {
                     sound.play("sfx_menu_confirm");
@@ -134,8 +121,6 @@ public class SoundDirector {
             case LOSE -> sound.playMusic("music_lose", false);
         }
     }
-
-    // ------------------------------------------------------------------ menu
 
     private void remember(GameState s) {
         if (s instanceof MenuState m) {
@@ -176,8 +161,6 @@ public class SoundDirector {
         remember(s);
     }
 
-    // ------------------------------------------------------------------ permainan
-
     private void snapshot(GameWorld w) {
         bombs = identitySet();
         bombs.addAll(w.getBombs().getActive());
@@ -209,7 +192,6 @@ public class SoundDirector {
     private void worldSounds(GameWorld w) {
         long now = System.currentTimeMillis();
 
-        // bomb dipasang
         List<Bomb> nowBombs = w.getBombs().getActive();
         for (Bomb b : nowBombs) {
             if (!bombs.contains(b)) {
@@ -219,7 +201,6 @@ public class SoundDirector {
         bombs = identitySet();
         bombs.addAll(nowBombs);
 
-        // ledakan (ledakan berantai dibatasi supaya tidak terlalu keras)
         List<Explosion> nowExp = w.getExplosions().getActive();
         for (Explosion e : nowExp) {
             if (!explosions.contains(e) && now - lastExplosionSound > 70) {
@@ -230,7 +211,6 @@ public class SoundDirector {
         explosions = identitySet();
         explosions.addAll(nowExp);
 
-        // musuh dan boss
         Set<Enemy> nowEnemies = identitySet();
         nowEnemies.addAll(w.getEnemies().getActive());
         for (Enemy e : enemies) {
@@ -246,14 +226,13 @@ public class SoundDirector {
         for (Enemy e : nowEnemies) {
             if (e instanceof BossEnemy boss) {
                 if (!enemies.contains(e)) {
-                    sound.play("sfx_boss_appear");       // boss berikutnya muncul
+                    sound.play("sfx_boss_appear");
                 }
                 bossSounds(boss);
             }
         }
         enemies = nowEnemies;
 
-        // power-up diambil: hilang dan ada player di petaknya
         Map<PowerUp, Position> nowPu = new IdentityHashMap<>();
         w.getPowerUps().getActive().forEach(p -> nowPu.put(p, p.getPosition()));
         for (Map.Entry<PowerUp, Position> e : powerUps.entrySet()) {
@@ -264,7 +243,6 @@ public class SoundDirector {
         }
         powerUps = nowPu;
 
-        // player: kena damage, gugur, ganti jenis bomb
         for (Player p : w.getPlayers()) {
             int before = lives.getOrDefault(p.getPlayerId(), p.getLives());
             if (p.getLives() < before) {
@@ -278,7 +256,6 @@ public class SoundDirector {
             selectedBomb.put(p.getPlayerId(), p.getSelectedBomb());
         }
 
-        // Switch, Gate, Laser Trap
         GameMap map = w.getCurrentMap();
         if (map != null) {
             boolean opened = false, closed = false;
@@ -302,14 +279,12 @@ public class SoundDirector {
         }
         laserState = ls;
 
-        // pintu keluar terbuka
         boolean exit = w.allEnemiesDefeated();
         if (exit && !exitOpen) {
             sound.play("sfx_exit_open");
         }
         exitOpen = exit;
 
-        // 10 detik terakhir
         int sec = engine.getTimer().getRemaining();
         if (sec != lastSecond && sec <= 10 && sec > 0) {
             sound.play("sfx_timer_tick");
@@ -326,7 +301,7 @@ public class SoundDirector {
 
         BossAttack a = boss.getCurrentAttack();
         if (a != null && a != bossAttack.get(boss)) {
-            sound.play("sfx_boss_warning", 0.8f);     // aba-aba serangan
+            sound.play("sfx_boss_warning", 0.8f);
             attackWarning.put(a, true);
         }
         if (a != null && Boolean.TRUE.equals(attackWarning.get(a)) && !a.isWarning()) {
@@ -336,7 +311,7 @@ public class SoundDirector {
             } else if (a.getPattern() instanceof LaserSweep) {
                 sound.play("sfx_boss_laser");
             } else {
-                sound.play("sfx_boss_lightning");      // serangan petir Altair
+                sound.play("sfx_boss_lightning");
             }
         }
         bossAttack.put(boss, a);

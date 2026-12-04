@@ -5,9 +5,8 @@ import core.GameWorld;
 import core.input.Command;
 import model.player.Player;
 
-/** Memproses aksi pemain dari antrean Command (Command Pattern). */
 public class PlayerActionLoop extends GameLoop {
-    private static final int MAX_PER_TICK = 20; // batas biar loop tidak macet kalau antrean banjir
+    private static final int MAX_PER_TICK = 20;
 
     public PlayerActionLoop(GameEngine engine) {
         super(engine, "PlayerActionLoop", 16);
@@ -19,7 +18,7 @@ public class PlayerActionLoop extends GameLoop {
         w.writeLock().lock();
         try {
             for (Player p : w.getPlayers()) {
-                p.update(dt); // cooldown gerak dan invulnerability
+                p.update(dt);
             }
             Command c;
             int n = 0;
@@ -28,7 +27,7 @@ public class PlayerActionLoop extends GameLoop {
                 n++;
             }
         } finally {
-            w.writeLock().unlock(); // selalu dilepas, walau execute error
+            w.writeLock().unlock();
         }
     }
 }

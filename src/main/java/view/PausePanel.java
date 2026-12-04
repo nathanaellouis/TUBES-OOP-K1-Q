@@ -9,7 +9,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.util.List;
 
-/** Layar pause (F09.5): Resume, Restart, Menu Utama. */
 public class PausePanel extends JPanel {
     private static final double FIRST_ITEM_Y = 610;
     private static final double ITEM_GAP = 100;

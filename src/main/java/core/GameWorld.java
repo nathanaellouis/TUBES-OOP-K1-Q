@@ -19,7 +19,6 @@ import model.map.GameMap;
 import model.player.Player;
 import model.powerup.PowerUp;
 
-/** Wadah seluruh isi dunia permainan (F00.1). Dibuat oleh WorldFactory. */
 public class GameWorld implements OccupancyView {
     private GameMap currentMap;
     private final List<Player> players = new CopyOnWriteArrayList<>();
@@ -59,13 +58,11 @@ public class GameWorld implements OccupancyView {
         return alive;
     }
 
-    /** [B04] Player hidup terdekat dari posisi p (dipakai Enemy dan Boss untuk memilih target). */
     public Optional<Player> nearestPlayer(Position p) {
         return getAlivePlayers().stream()
                 .min(Comparator.comparingInt(pl -> pl.getPosition().manhattanDistance(p)));
     }
 
-    /** Semua Normal Enemy dan seluruh boss (Cerberus lalu Altair) sudah kalah. */
     public boolean allEnemiesDefeated() {
         return enemies.getActive().isEmpty() && (bossEncounter == null || bossEncounter.isCleared());
     }

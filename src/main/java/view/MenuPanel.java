@@ -15,15 +15,10 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
-/**
- * Layar menu utama dan How to Play (F09.1). Semua digambar dari kode lewat {@link MenuArt};
- * koordinat memakai ruang 1600 x 1280.
- */
 public class MenuPanel extends JPanel {
     private static final double FIRST_ITEM_Y = 640;
     private static final double ITEM_GAP = 100;
 
-    // How to Play
     private static final double CARD_Y = 470;
     private static final double CARD_W = 640;
     private static final double CARD_H = 380;
@@ -31,7 +26,6 @@ public class MenuPanel extends JPanel {
     private static final double CARD_RIGHT_X = 820;
     private static final double ROW_GAP = 64;
 
-    /** Tombol satu pemain di kartu How to Play (sesuai ControlScheme). */
     private record Controls(String name, String[] move, String place, String[] select, String detonate) { }
 
     private static final Controls P1 = new Controls("PEMAIN SATU",
@@ -85,10 +79,6 @@ public class MenuPanel extends JPanel {
         MenuArt.footer(m, 1170, "W / S", "pilih", "ENTER", "konfirmasi");
     }
 
-    /**
-     * Teks tampilan pilihan menu. Angka di huruf Cinzel mirip huruf I, jadi "(1 Pemain)" dan
-     * "(2 Pemain)" ditampilkan sebagai SOLO dan CO-OP. Urutan dan logika pilihan tidak berubah.
-     */
     private static String label(String option) {
         if (option.contains("1")) {
             return "Start Game \u00B7 Solo";
@@ -98,8 +88,6 @@ public class MenuPanel extends JPanel {
         }
         return option;
     }
-
-    // ------------------------------------------------------------------ How to Play
 
     private void drawHowToPlay(Graphics2D m) {
         double cx = MenuArt.MOCK_W / 2;
@@ -164,7 +152,6 @@ public class MenuPanel extends JPanel {
         MenuArt.keycap(m, c.detonate(), keys, row);
     }
 
-    /** Tombol huruf biasa, atau tombol panah (UP/DOWN/LEFT/RIGHT) bergambar segitiga. */
     private static double key(Graphics2D m, String label, double x, double cy) {
         boolean arrow = label.equals("UP") || label.equals("DOWN") || label.equals("LEFT") || label.equals("RIGHT");
         if (!arrow) {
@@ -195,7 +182,6 @@ public class MenuPanel extends JPanel {
         return w;
     }
 
-    /** Satu tips: ikon sprite lalu teks. */
     private void tip(Graphics2D m, String sprite, String text, Font font, double x, double cy) {
         m.drawImage(sprites.get(sprite), (int) x, (int) (cy - 24), 48, 48, null);
         MenuArt.plain(m, text, font, MenuArt.MUTED, x + 66, cy, false);

@@ -1,6 +1,5 @@
 package core.state;
 
-/** Aksi abstrak hasil terjemahan input keyboard. */
 public enum InputAction {
     MOVE_UP, MOVE_DOWN, MOVE_LEFT, MOVE_RIGHT,
     PLACE_BOMB,

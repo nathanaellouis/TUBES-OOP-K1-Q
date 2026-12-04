@@ -2,7 +2,6 @@ package core.state;
 
 import core.GameEngine;
 
-/** Kalah (F09.4). Enter = main lagi, Esc = menu utama. */
 public class LoseState extends GameState {
 
     public LoseState(GameEngine engine) {

@@ -2,7 +2,6 @@ package core.state;
 
 import core.GameEngine;
 
-/** Pause (F09.5): Resume, Restart, Menu Utama. */
 public class PausedState extends GameState {
     public static final String[] OPTIONS = { "Resume", "Restart", "Menu Utama" };
 
@@ -26,7 +25,7 @@ public class PausedState extends GameState {
                     default -> { }
                 }
             }
-            default -> { } // aksi lain diabaikan saat pause
+            default -> { }
         }
     }
 

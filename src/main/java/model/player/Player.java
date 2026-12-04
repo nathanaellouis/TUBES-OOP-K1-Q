@@ -22,7 +22,6 @@ public class Player extends Entity implements Damageable, Updatable {
     public static final double MAX_SPEED_BONUS = 1.0;
     public static final double BASE_SPEED = 3.0;
     private static final double INVULNERABLE_DURATION = 1.5;
-
     private int playerId;
     private Position spawnPosition;
     private Direction direction;
@@ -323,7 +322,6 @@ public class Player extends Entity implements Damageable, Updatable {
         return lives;
     }
 
-    /** Nyawa awal selain 3 (dipakai Testing Mode). Dipanggil sebelum permainan berjalan. */
     public void setStartingLives(int lives) {
         if (lives <= 0) {
             throw new IllegalArgumentException("Nyawa awal harus positif");

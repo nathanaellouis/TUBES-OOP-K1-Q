@@ -2,7 +2,6 @@ package core.state;
 
 import core.GameEngine;
 
-/** Menang (F09.4). Enter = main lagi, Esc = menu utama. */
 public class WinState extends GameState {
 
     public WinState(GameEngine engine) {

@@ -15,24 +15,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * [Bonus kreativitas] Pemutar lagu dan efek suara.
- *
- * Semua suara dicampur sendiri lalu dikirim ke SATU jalur audio (SourceDataLine) oleh satu thread,
- * jadi banyak efek bisa bunyi bersamaan tanpa kehabisan jalur audio di Windows/Mac.
- * File: assets/audio/*.wav (PCM 16-bit mono 22050 Hz). Kalau perangkat audio tidak ada,
- * game tetap jalan tanpa suara.
- */
 public final class SoundManager {
     private static final float RATE = 22050f;
     private static final AudioFormat FORMAT = new AudioFormat(RATE, 16, 1, true, false);
-    private static final int CHUNK = 512;                 // ~23 ms per tulis
+    private static final int CHUNK = 512;
     private static final float MUSIC_GAIN = 0.55f;
     private static final float SFX_GAIN = 0.8f;
     private static final float FADE_SECONDS = 0.35f;
-    private static final int MAX_SAME_SFX = 3;            // batas efek sama yang bunyi bersamaan
+    private static final int MAX_SAME_SFX = 3;
 
-    /** Satu suara yang sedang diputar. */
     private static final class Voice {
         final String name;
         final short[] data;
@@ -40,7 +31,7 @@ public final class SoundManager {
         final float gain;
         int pos;
         float fade = 1f;
-        float fadeStep = 0f;   // > 0 fade in, < 0 fade out
+        float fadeStep = 0f;
 
         Voice(String name, short[] data, boolean loop, float gain) {
             this.name = name;
@@ -68,7 +59,6 @@ public final class SoundManager {
         this(dir, true);
     }
 
-    /** openLine = false hanya untuk pengujian tanpa perangkat audio (campuran dihitung lewat mix()). */
     SoundManager(Path dir, boolean openLine) {
         loadAll(dir);
         if (!openLine) {
@@ -105,7 +95,6 @@ public final class SoundManager {
         }
     }
 
-    /** Baca WAV dan ubah ke format mixer (16-bit mono 22050 Hz) kalau perlu. */
     private static short[] read(Path file) throws Exception {
         try (AudioInputStream in0 = AudioSystem.getAudioInputStream(file.toFile());
              AudioInputStream in = in0.getFormat().matches(FORMAT) ? in0 : AudioSystem.getAudioInputStream(FORMAT, in0)) {
@@ -138,7 +127,6 @@ public final class SoundManager {
         }
     }
 
-    /** Putar efek suara sekali. */
     public void play(String name) {
         play(name, 1f);
     }
@@ -161,10 +149,6 @@ public final class SoundManager {
         }
     }
 
-    /**
-     * Ganti lagu latar (diputar berulang). Kalau lagu yang sama sedang diputar, tidak ada yang berubah.
-     * resume = lanjut dari posisi terakhir lagu itu (dipakai saat kembali dari pause).
-     */
     public void playMusic(String name, boolean resume) {
         short[] data = clips.get(name);
         if (LOG) System.out.println("[audio] music " + name + (resume ? " (lanjut)" : ""));
@@ -219,13 +203,12 @@ public final class SoundManager {
                 out[2 * i] = (byte) s;
                 out[2 * i + 1] = (byte) (s >> 8);
             }
-            line.write(out, 0, out.length);   // memblok sampai ada ruang: menjaga tempo
+            line.write(out, 0, out.length);
         }
         line.drain();
         line.close();
     }
 
-    /** Campur semua suara aktif ke buffer (satu potong). */
     void mix(float[] mix) {
         java.util.Arrays.fill(mix, 0f);
         synchronized (lock) {

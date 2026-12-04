@@ -26,7 +26,6 @@ import model.powerup.RemoteDetonator;
 import model.powerup.SpeedUp;
 
 public class PlayerBombSelfTest {
-
     private static int passed = 0;
     private static int failed = 0;
 
@@ -59,7 +58,6 @@ public class PlayerBombSelfTest {
         GameWorld world = new GameWorld();
         try {
             MapLoader loader = new MapLoader();
-            // Layout 14x10 sederhana untuk tes lokal
             String[] baris = {
                 "##############",
                 "#P...........#",
@@ -108,15 +106,12 @@ public class PlayerBombSelfTest {
             }
             cek(gagalPasangKedua, "Lempar InvalidActionException saat kapasitas bomb penuh");
 
-            // Player bisa keluar dari petak bomb yang baru ia pasang
             boolean bisaKeluar = p1.move(Direction.RIGHT, world);
             cek(bisaKeluar && p1.getPosition().equals(new Position(2, 1)), "Player keluar dari petak bomb ke (2,1)");
 
-            // Setelah keluar, player tidak boleh masuk lagi ke petak bomb aktif
             boolean bisaMasukLagi = p1.move(Direction.LEFT, world);
             cek(!bisaMasukLagi && p1.getPosition().equals(new Position(2, 1)), "Player tidak bisa masuk lagi ke petak bomb");
 
-            // Saat bomb meledak, activeBombs kembali berkurang
             b1.trigger(world);
             cek(p1.getActiveBombs() == 0, "activeBombs kembali 0 setelah bomb meledak");
         } catch (InvalidActionException e) {
@@ -126,8 +121,8 @@ public class PlayerBombSelfTest {
 
     private static void testJenisBombDanFactory() {
         Player owner = new Player(1, new Position(2, 2));
-        owner.increaseRange(); // range jadi 2
-        owner.increaseRange(); // range jadi 3
+        owner.increaseRange();
+        owner.increaseRange();
 
         Bomb normal = BombFactory.create(BombType.NORMAL, owner, new Position(2, 2));
         Bomb pumped = BombFactory.create(BombType.PUMPED, owner, new Position(2, 2));
@@ -193,11 +188,9 @@ public class PlayerBombSelfTest {
             Bomb bomb = BombFactory.create(BombType.NORMAL, p, new Position(3, 1));
             world.addBomb(bomb);
 
-            // p berada di (2, 1), menghadap ke kanan ke bomb di (3, 1)
             boolean ditendang = p.tryKick(Direction.RIGHT, world);
             cek(ditendang && bomb.isSliding(), "Player berhasil menendang bomb ke kanan");
 
-            // Majukan langkah geser bomb
             for (int i = 0; i < 5; i++) {
                 paksaCooldownSlideHabis(bomb);
                 bomb.updateSlide(world);

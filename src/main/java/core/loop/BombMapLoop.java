@@ -6,7 +6,6 @@ import model.bomb.Bomb;
 import model.bomb.Explosion;
 import model.player.Player;
 
-/** Memperbarui bomb, explosion, dan mekanisme map. */
 public class BombMapLoop extends GameLoop {
     public BombMapLoop(GameEngine engine) {
         super(engine, "BombMapLoop", 50);
@@ -27,7 +26,6 @@ public class BombMapLoop extends GameLoop {
                     }
                 }
             }
-            // Rantai ledakan: applyEffects memicu bomb dalam jangkauan; tiap bomb hanya bisa trigger sekali.
             for (Explosion e : w.getExplosions().getAll()) {
                 e.applyEffects(w);
                 e.update(dt);
@@ -35,7 +33,6 @@ public class BombMapLoop extends GameLoop {
             if (w.getCurrentMap() != null) {
                 w.getCurrentMap().update(dt);
             }
-            // Damage dari sumber mana pun (enemy, boss, laser) diselesaikan di satu tempat (F01.2.4).
             for (Player p : w.getPlayers()) {
                 if (p.isNeedsRespawn()) {
                     p.respawn(w);

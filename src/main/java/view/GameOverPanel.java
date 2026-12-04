@@ -6,7 +6,6 @@ import javax.swing.JPanel;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 
-/** Layar akhir: WIN atau LOSE beserta skor akhir (F09.4, F08.1 #6). */
 public class GameOverPanel extends JPanel {
     private final MenuArt art;
     private GameStateType result = GameStateType.LOSE;

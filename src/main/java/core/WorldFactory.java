@@ -12,7 +12,6 @@ import model.map.GameMap;
 import model.player.Player;
 import model.powerup.PowerUpFactory;
 
-/** F00.2: membuat seluruh entity dari GameMap yang sudah divalidasi. */
 public final class WorldFactory {
 
     private WorldFactory() {
@@ -29,7 +28,6 @@ public final class WorldFactory {
             w.addPlayer(new Player(2, second));
         }
 
-        // F05.2: 3 Chase Enemy (spawn ke-1, 3, 5) dan 2 Patrol Enemy.
         List<Position> enemySpawns = map.getEnemySpawns();
         for (int i = 0; i < enemySpawns.size(); i++) {
             Position p = enemySpawns.get(i);

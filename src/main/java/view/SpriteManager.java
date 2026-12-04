@@ -13,19 +13,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Penyedia gambar untuk tiap spriteKey (dari Renderable.getSpriteKey()).
- * Kalau ada file assets/<key>.png, gambar itu dipakai (diperkecil halus ke ukuran tile kalau perlu;
- * file aslinya tidak diubah). Kalau tidak ada, dipakai pixel art bawaan dari PixelSprites.
- */
 public class SpriteManager {
     public static final int SIZE = GamePanel.TILE_SIZE;
 
-    /** Tokoh yang punya animasi berjalan 4 arah x 3 frame (key: nama_arah_frame). */
     public static final List<String> WALKERS = List.of("player_1", "player_2", "enemy_normal",
-            "char_laufey", "char_odin", "char_thor", "char_tyr", "char_baldur"); // [Bonus] karakter pilihan
+            "char_laufey", "char_odin", "char_thor", "char_tyr", "char_baldur");
 
-    /** Semua gambar yang dipakai game = daftar file assets/<key>.png yang bisa diganti aset asli. */
     public static final List<String> KNOWN_KEYS = buildKeys();
 
     private static List<String> buildKeys() {
@@ -50,10 +43,6 @@ public class SpriteManager {
         return List.copyOf(keys);
     }
 
-    /**
-     * Sprite efek serangan Altair (petir). Hanya dari assets/, tanpa pixel art pengganti;
-     * kalau filenya tidak ada, BossAttackFx memakai efek pixel bawaan.
-     */
     public static final List<String> EFFECT_KEYS = List.of(
         "fx_zeus_bolt", "fx_zeus_xbeam", "fx_zeus_warning", "fx_zeus_orb",
         "fx_zeus_bolt_h", "fx_zeus_bolt_h_1", "fx_zeus_bolt_v", "fx_zeus_bolt_v_1",
@@ -73,10 +62,6 @@ public class SpriteManager {
 
     private final Map<String, BufferedImage> rawCache = new ConcurrentHashMap<>();
 
-    /**
-     * Gambar asli dari assets tanpa diperkecil ke ukuran tile, untuk ditampilkan besar dan tetap tajam
-     * (layar pilih karakter). Kalau filenya tidak ada, dipakai versi tile.
-     */
     public BufferedImage raw(String key) {
         return rawCache.computeIfAbsent(key, k -> {
             Path file = assetDir.resolve(k + ".png");
@@ -89,17 +74,14 @@ public class SpriteManager {
         });
     }
 
-    /** Ambil gambar untuk key. Dibuat sekali, lalu disimpan di cache. */
     public BufferedImage get(String key) {
         return cache.computeIfAbsent(key, this::loadOrCreate);
     }
 
-    /** Ada gambar untuk key ini (file aset atau pixel art bawaan)? Dipakai untuk memilih frame animasi. */
     public boolean has(String key) {
         return available.computeIfAbsent(key, k -> Files.exists(assetDir.resolve(k + ".png")) || PixelSprites.has(k));
     }
 
-    /** Siapkan semua gambar di awal, supaya game tidak tersendat saat main. */
     public void preload() {
         for (String key : KNOWN_KEYS) {
             get(key);
@@ -124,10 +106,6 @@ public class SpriteManager {
         return createFallback(key);
     }
 
-    /**
-     * Aset bisa beresolusi lain (mis. 64 x 64) dari tile 48 px. Diperkecil sekali di sini dengan
-     * penghalusan, bukan nearest neighbor yang akan membuang tiap baris/kolom ke-4.
-     */
     private static BufferedImage fitToTile(BufferedImage img) {
         if (img.getWidth() == SIZE && img.getHeight() == SIZE) {
             return img;
@@ -141,7 +119,6 @@ public class SpriteManager {
         return out;
     }
 
-    /** Gambar pengganti: pixel art bawaan; key tak dikenal jadi kotak magenta supaya ketahuan. */
     BufferedImage createFallback(String key) {
         return PixelSprites.render(key, SIZE).orElseGet(() -> {
             BufferedImage img = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);

@@ -8,7 +8,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Menjalankan 4 loop secara paralel dengan ScheduledExecutorService. */
 public class GameLoopManager {
     private final List<GameLoop> loops;
     private ScheduledExecutorService executor;
@@ -22,13 +21,12 @@ public class GameLoopManager {
         );
     }
 
-    /** Mulai semua loop. Aman dipanggil berkali-kali: hanya jalan sekali. */
     public synchronized void startAll() {
         if (executor != null) return;
         AtomicInteger counter = new AtomicInteger(1);
         executor = Executors.newScheduledThreadPool(loops.size(), r -> {
             Thread t = new Thread(r, "NangorLoop-" + counter.getAndIncrement());
-            t.setDaemon(true); // thread ikut mati saat program ditutup
+            t.setDaemon(true);
             return t;
         });
         for (GameLoop loop : loops) {
@@ -36,7 +34,6 @@ public class GameLoopManager {
         }
     }
 
-    /** Hentikan semua loop. */
     public synchronized void stopAll() {
         for (GameLoop loop : loops) loop.stop();
         if (executor != null) {

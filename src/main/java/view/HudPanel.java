@@ -14,13 +14,12 @@ import java.awt.image.BufferedImage;
 import java.awt.RenderingHints;
 import java.util.List;
 
-/** Bar atas: waktu, skor, lalu nyawa dan bomb terpilih tiap pemain (F08.1 #4, F02.3 #3, B04). */
 public class HudPanel extends JPanel {
     public static final int HEIGHT = 56;
     private static final Color HUD_BG = new Color(32, 35, 44);
-    private static final int ICON = 28;   // ukuran ikon bomb di HUD
-    private static final int HEART = 18;  // ukuran ikon nyawa (assets/hud_heart.png)
-    private Image heart;                  // dibuat sekali saat pertama dipakai
+    private static final int ICON = 28;
+    private static final int HEART = 18;
+    private Image heart;
 
     private final GameEngine engine;
     private final SpriteManager sprites;
@@ -40,11 +39,11 @@ public class HudPanel extends JPanel {
 
         int sec = engine.getTimer().getRemaining();
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
-        g.setColor(sec <= 30 ? GameWindow.DANGER : GameWindow.TEXT); // merah saat waktu menipis
+        g.setColor(sec <= 30 ? GameWindow.DANGER : GameWindow.TEXT);
         String time = String.format("%d:%02d", sec / 60, sec % 60);
         if (engine.getTimer().isUnlimited()) {
             g.setColor(GameWindow.ACCENT);
-            time = "TESTING";                    // Testing Mode: waktu tidak dibatasi
+            time = "TESTING";
         }
         g.drawString(time, 16, 35);
 
@@ -54,18 +53,13 @@ public class HudPanel extends JPanel {
 
         int x = GameWindow.WIDTH - 16;
         List<Player> players = engine.getWorld().getPlayers();
-        for (int i = players.size() - 1; i >= 0; i--) {   // gambar dari kanan
+        for (int i = players.size() - 1; i >= 0; i--) {
             x = drawPlayerStatus(g, players.get(i), x);
             x -= 24;
         }
     }
 
-    /**
-     * [B04] Satu blok status pemain, dari kanan ke kiri: nyawa, ikon bomb terpilih, label "P1".
-     * Mengembalikan posisi x paling kiri.
-     */
     private int drawPlayerStatus(Graphics2D g, Player p, int rightX) {
-        // Nyawa: ikon hati pixel (kotak merah kalau gambar hatinya tidak ada)
         int gap = 2;
         int lives = p.getLives();
         int x = rightX - lives * (HEART + gap);
@@ -80,13 +74,11 @@ public class HudPanel extends JPanel {
             }
         }
 
-        // F02.3 #3: ikon jenis bomb yang sedang dipilih
         x -= ICON + 8;
-        String key = "bomb_" + p.getSelectedBomb().name().toLowerCase(); // bomb_normal / bomb_pumped / bomb_remote
+        String key = "bomb_" + p.getSelectedBomb().name().toLowerCase();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g.drawImage(sprites.get(key), x, (HEIGHT - ICON) / 2, ICON, ICON, null);
 
-        // Label pemain
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         g.setColor(p.isAlive() ? GameWindow.TEXT : GameWindow.DIM);
         String label = "P" + p.getPlayerId();
@@ -98,7 +90,6 @@ public class HudPanel extends JPanel {
 
     private Image heartIcon() {
         if (heart == null && sprites.has("hud_heart")) {
-            // diperkecil bertahap (64 -> 36 -> 18) supaya detail pixel tidak hilang seperti saat langsung diperkecil
             Image src = sprites.raw("hud_heart");
             for (int size : new int[] { HEART * 2, HEART }) {
                 BufferedImage step = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);

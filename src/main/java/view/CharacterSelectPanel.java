@@ -15,17 +15,12 @@ import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 
-/**
- * [Bonus kreativitas] Layar pilih karakter. Satu layar untuk dua pemain: kursor P1 merah,
- * kursor P2 perunggu. Karakter yang sudah dikunci satu pemain tidak bisa dipilih pemain lain.
- */
 public class CharacterSelectPanel extends JPanel {
     private static final Color P1_COLOR = MenuArt.CRIMSON_LIGHT;
     private static final Color P2_COLOR = new Color(201, 162, 94);
     private static final String[] P_NAME = { "PEMAIN SATU", "PEMAIN DUA" };
     private static final int[] WALK = { 1, 0, 2, 0 };
 
-    // roster: 7 kartu dalam satu baris (ruang 1600 x 1280)
     private static final double CARD_W = 180;
     private static final double CARD_H = 230;
     private static final double CARD_GAP = 18;
@@ -98,7 +93,7 @@ public class CharacterSelectPanel extends JPanel {
                     p1 || p2 ? MenuArt.BONE : MenuArt.MUTED, x + CARD_W / 2, CARD_Y + 192, true);
 
             if (!p1 && !p2) {
-                m.setColor(new Color(0, 0, 0, 90));   // kartu yang tidak disorot dibuat redup
+                m.setColor(new Color(0, 0, 0, 90));
                 m.fill(new Rectangle2D.Double(x, CARD_Y, CARD_W, CARD_H));
             }
             if (p1) {
@@ -137,7 +132,6 @@ public class CharacterSelectPanel extends JPanel {
         MenuArt.plain(m, text, TAG_FONT, MenuArt.INK, x + w / 2, cy, true);
     }
 
-    /** Panel besar: sprite berjalan, nama, julukan, dan status kunci. */
     private void drawPreview(Graphics2D m, CharacterSelectState cs, int player, double x, double w) {
         double y = 590;
         double h = 450;
@@ -151,7 +145,6 @@ public class CharacterSelectPanel extends JPanel {
         MenuArt.plain(m, cs.playerCount() == 2 ? P_NAME[player] : "PEMAIN", MenuArt.tracked(MenuArt.displayHeavy(30f), 0.18f),
                 MenuArt.BONE, x + 74, y + 52, false);
 
-        // sprite: diam saat memilih, berjalan saat sudah dikunci
         int step = locked ? WALK[(int) ((System.currentTimeMillis() / 140) % WALK.length)] : 0;
         BufferedImage img = sprites.raw(pc.getSpriteKey() + "_down_" + step);
         double size = w > 700 ? 288 : 256;

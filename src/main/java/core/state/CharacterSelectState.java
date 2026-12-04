@@ -4,16 +4,11 @@ import core.GameEngine;
 import exception.InvalidInputException;
 import model.player.PlayerCharacter;
 
-/**
- * [Bonus kreativitas] Layar pilih karakter, muncul setelah memilih mode di menu utama.
- * Co-op: kedua pemain memilih bersamaan di satu layar, karakter tidak boleh sama.
- * Begitu semua pemain mengunci pilihan, permainan langsung dimulai.
- */
 public class CharacterSelectState extends GameState {
     public static final PlayerCharacter[] ROSTER = PlayerCharacter.values();
 
     private final GameMode mode;
-    private final int[] cursor = { 0, 1 };          // P1 mulai di Kratos, P2 di Atreus
+    private final int[] cursor = { 0, 1 };
     private final boolean[] locked = new boolean[2];
 
     public CharacterSelectState(GameEngine engine, GameMode mode) {
@@ -25,7 +20,6 @@ public class CharacterSelectState extends GameState {
         return mode == GameMode.LOCAL_COOP ? 2 : 1;
     }
 
-    /** Input menu biasa (Enter/Esc dari keyboard umum): dianggap milik Pemain 1. */
     @Override
     public void handleInput(InputAction a) throws InvalidInputException {
         handlePlayerInput(0, a);
@@ -43,7 +37,7 @@ public class CharacterSelectState extends GameState {
             case BACK -> back();
             case MOVE_UP, MOVE_DOWN, MENU_UP, MENU_DOWN ->
                 throw new InvalidInputException("Gunakan Kiri/Kanan untuk memilih karakter");
-            default -> { } // tombol pemain lain (pilih bomb, detonate) diabaikan di layar ini
+            default -> { }
         }
     }
 
@@ -82,7 +76,6 @@ public class CharacterSelectState extends GameState {
         }
     }
 
-    /** Karakter di index ini sudah dikunci pemain lain? */
     public boolean takenByOther(int player, int index) {
         int other = 1 - player;
         return other < playerCount() && locked[other] && cursor[other] == index;
@@ -100,7 +93,7 @@ public class CharacterSelectState extends GameState {
     private void start() {
         engine.setCharacters(ROSTER[cursor[0]], ROSTER[cursor[1]]);
         engine.startNewGame(mode);
-        if (engine.getCurrentState() == this) {   // map gagal dimuat: pesan sudah tampil, buka kunci lagi
+        if (engine.getCurrentState() == this) {
             locked[0] = false;
             locked[1] = false;
         }

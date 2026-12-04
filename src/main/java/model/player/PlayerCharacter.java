@@ -1,9 +1,5 @@
 package model.player;
 
-/**
- * [Bonus kreativitas] Karakter yang bisa dipilih pemain. Hanya mengubah tampilan (sprite),
- * kemampuan semua karakter sama supaya aturan permainan di spesifikasi tidak berubah.
- */
 public enum PlayerCharacter {
     KRATOS("Kratos", "Hantu dari Sparta", "player_1"),
     ATREUS("Atreus", "Pemanah muda", "player_2"),
@@ -25,6 +21,5 @@ public enum PlayerCharacter {
 
     public String getDisplayName() { return displayName; }
     public String getTitle()       { return title; }
-    /** Awalan nama file sprite: <spriteKey>_<arah>_<frame>.png di folder assets. */
     public String getSpriteKey()   { return spriteKey; }
 }

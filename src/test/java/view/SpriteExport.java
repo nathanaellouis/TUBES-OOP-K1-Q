@@ -5,10 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 
-/**
- * Menulis sprite pengganti ke assets/&lt;key&gt;.png untuk setiap key yang dipakai game.
- * File yang sudah ada tidak ditimpa, jadi aset asli aman. Jalankan: make sprites
- */
 public class SpriteExport {
 
     public static void main(String[] args) throws Exception {

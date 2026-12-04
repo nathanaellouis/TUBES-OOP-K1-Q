@@ -3,7 +3,6 @@ package core.state;
 import core.GameEngine;
 import exception.InvalidInputException;
 
-/** Menu utama (F09.1): Start 1P, Start 2P [B04], Testing Mode, How to Play, Exit. */
 public class MenuState extends GameState {
     public static final String[] OPTIONS = {
         "Start Game (1 Pemain)", "Start Game (2 Pemain)", "Testing Mode", "How to Play", "Exit"
@@ -36,10 +35,9 @@ public class MenuState extends GameState {
 
     private void confirm() {
         switch (selectedIndex) {
-            // [Bonus] setelah memilih mode, pemain memilih karakter dulu baru masuk permainan
             case 0 -> start(GameMode.SINGLE_PLAYER, false);
             case 1 -> start(GameMode.LOCAL_COOP, false);
-            case 2 -> start(GameMode.SINGLE_PLAYER, true);   // Testing Mode: 1 pemain, waktu bebas, 10 nyawa
+            case 2 -> start(GameMode.SINGLE_PLAYER, true);
             case 3 -> toggleHowToPlay();
             case 4 -> engine.quit();
             default -> { }

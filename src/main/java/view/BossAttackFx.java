@@ -25,27 +25,11 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Efek visual serangan boss untuk tampilan 2D, bergaya pixel art (pengganti tanda '!').
- *
- * GamePanel memberi Graphics2D milik kanvas beresolusi rendah (1 piksel seni = P piksel layar,
- * tanpa anti-aliasing), jadi semua bentuk di sini otomatis jadi kotak-kotak seperti sprite.
- * Tidak ada gradasi: cahaya = cincin warna padat, transparan = pola dither.
- *
- * Peringatan (1 detik): petak bahaya berkedip makin cepat, bidikan menyempit dan misil jatuh
- * (Missile Barrage) atau garis bidik dan boss mengisi daya (serangan sinar).
- * Aktif: ledakan misil atau sinar energi. Bentuk, target, dan waktu tetap dari model (BossAttack).
- *
- * Sprite gambar (fx_missile dan petir Altair fx_zeus_*) digambar langsung di layar lewat
- * drawGroundSprites/drawAirSprites, bukan di kanvas resolusi rendah, supaya detailnya tidak hilang.
- * Kalau sprite petir tidak ada di assets/, serangan Altair kembali memakai efek pixel.
- */
 final class BossAttackFx {
 
     private static final int T = GamePanel.TILE_SIZE;
-    static final int P = T / 16; // satu piksel seni
+    static final int P = T / 16;
 
-    // Warna dari palet sprite (PixelSprites).
     private static final Color WHITE = new Color(245, 245, 245);
     private static final Color YELLOW = new Color(255, 222, 60);
     private static final Color ORANGE = new Color(255, 150, 40);
@@ -61,7 +45,6 @@ final class BossAttackFx {
     private static final Color SHADOW = new Color(20, 20, 28);
     private static final Color SCORCH = new Color(40, 30, 26);
 
-    /** Tiga warna per serangan: gelap, utama, terang. */
     private record Palette(Color dark, Color mid, Color light) { }
 
     private final SpriteManager sprites;
@@ -74,7 +57,6 @@ final class BossAttackFx {
         this.sprites = sprites;
     }
 
-    /** Majukan jam animasi; dihitung dari frame yang tampil, jadi ikut berhenti saat pause. */
     void update(BossAttack a, double dt, double now) {
         time = now;
         if (a != tracked) {
@@ -92,7 +74,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Besar getaran layar dalam piksel seni. */
     int shake(BossAttack a) {
         if (a == null || !a.isActive()) {
             return 0;
@@ -103,8 +84,6 @@ final class BossAttackFx {
         return a.getPattern() instanceof XBeam && activeTime < 0.25 ? 1 : 0;
     }
 
-    // ------------------------------------------------------------------ lapisan bawah (di bawah entity)
-
     void drawGround(Graphics2D g, BossAttack a, BossEnemy boss) {
         if (usesZeusSprites(a)) {
             return;
@@ -112,7 +91,7 @@ final class BossAttackFx {
         Palette pal = palette(a);
         double p = warnProgress();
         boolean warn = a.isWarning();
-        boolean blinkOn = (time * (3 + 9 * p)) % 1 < 0.6; // kedip makin cepat menjelang tembakan
+        boolean blinkOn = (time * (3 + 9 * p)) % 1 < 0.6;
         for (Position t : a.getTargets()) {
             int x = t.x() * T;
             int y = t.y() * T;
@@ -122,7 +101,7 @@ final class BossAttackFx {
                     outline(g, x, y, pal.light());
                 }
             } else if (isMissile(a)) {
-                dither(g, x, y, SCORCH, activeTime < 0.6 ? 2 : 4); // bekas hangus
+                dither(g, x, y, SCORCH, activeTime < 0.6 ? 2 : 4);
             } else {
                 dither(g, x, y, pal.mid(), 2);
             }
@@ -148,7 +127,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Bidikan misil: empat siku di sudut petak yang menyempit ke tengah, plus titik tengah berkedip. */
     private void drawBrackets(Graphics2D g, int x, int y, double p, Palette pal) {
         int inset = snap((0.02 + 0.22 * p) * T);
         int len = 4 * P;
@@ -169,7 +147,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Garis bidik putus-putus yang berjalan sepanjang jalur sinar (3 piksel nyala, 2 mati). */
     private void marchingDashes(Graphics2D g, int[] run, boolean horizontal, Color c) {
         g.setColor(c);
         int offset = (int) (time * 20) % 5;
@@ -186,9 +163,6 @@ final class BossAttackFx {
         }
     }
 
-    // ------------------------------------------------------------------ lapisan atas (di atas entity)
-
-    /** bossX/bossY = posisi gambar boss dalam piksel layar (pojok kiri atas petaknya). */
     void drawAir(Graphics2D g, BossAttack a, BossEnemy boss, int bossX, int bossY) {
         if (usesZeusSprites(a)) {
             return;
@@ -229,13 +203,10 @@ final class BossAttackFx {
         drawCharge(g, a, pal, bossX + T / 2, bossY + T / 2);
     }
 
-    /** Asap dan bayangan misil yang jatuh; sprite misilnya sendiri digambar di drawAirSprites. */
     private void drawMissile(Graphics2D g, int cx, int cy, double progress) {
-        // Bayangan di target: membesar saat misil mendekat.
         int sw = snap((0.25 + 0.45 * progress) * T);
         g.setColor(SHADOW);
         g.fill(new Ellipse2D.Double(cx - sw / 2.0, cy - P, sw, 2 * P + snap(progress * 2 * P)));
-        // Jejak asap: kotak yang mengecil makin ke atas.
         int spriteTop = missileTop(cy, progress);
         for (int i = 0; i < 6; i++) {
             int size = Math.max(P, (4 - i * 2 / 3) * P);
@@ -244,21 +215,17 @@ final class BossAttackFx {
             g.setColor(i < 2 ? SMOKE : DARK_SMOKE);
             g.fillRect(cx - size / 2 + wobble, y, size, size);
         }
-        if ((time * 16) % 1 < 0.5) { // api pendorong berkedip
+        if ((time * 16) % 1 < 0.5) {
             g.setColor(YELLOW);
             g.fillRect(cx - P, spriteTop - P, 2 * P, P);
         }
     }
 
-    /** Sisi atas sprite misil: jatuh dari 7 petak di atas target, makin cepat menjelang tembakan. */
     private static int missileTop(int cy, double progress) {
         double fall = 1 - progress;
         return snap(cy - fall * fall * 7 * T) - 14 * P;
     }
 
-    // ------------------------------------------------------------------ sprite di layar penuh
-
-    /** Petak bahaya serangan petir Altair: sprite fx_zeus_warning yang berkedip makin cepat. */
     void drawGroundSprites(Graphics2D g, BossAttack a, BossEnemy boss) {
         if (!usesZeusSprites(a) || !a.isWarning()) {
             return;
@@ -270,7 +237,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Sprite di atas entity: misil Cerberus yang jatuh, dan petir Altair (peringatan lalu sinar aktif). */
     void drawAirSprites(Graphics2D g, BossAttack a, BossEnemy boss, int bossX, int bossY) {
         if (isMissile(a)) {
             if (a.isWarning()) {
@@ -290,7 +256,6 @@ final class BossAttackFx {
         int by = bossY + T / 2;
         if (a.isWarning()) {
             double p = warnProgress();
-            // Boss mengumpulkan petir: bola cahaya membesar, ikon petir melayang di atas kepala.
             sprite(g, "fx_zeus_orb", bx, by, (int) ((0.5 + 0.6 * p) * T), (float) (0.5 + 0.5 * p));
             int bob = (int) (Math.sin(time * 6) * P);
             if ((time * (4 + 10 * p)) % 1 < 0.7) {
@@ -319,7 +284,6 @@ final class BossAttackFx {
                     sprite(g, key, x * T + T / 2, y * T + T / 2, T, alpha);
                 }
             }
-            // Percikan di ujung sinar yang jauh dari boss.
             for (int[] end : new int[][] { { run[0], run[1] }, { run[2], run[3] } }) {
                 Position bp = boss.getPosition();
                 if (Math.abs(end[0] - bp.x()) + Math.abs(end[1] - bp.y()) > 1) {
@@ -332,7 +296,6 @@ final class BossAttackFx {
         sprite(g, "fx_zeus_orb", bx, by, (int) (T * ((time * 20) % 1 < 0.5 ? 0.8 : 0.7)), alpha);
     }
 
-    /** Gambar sprite berpusat di (cx, cy) dengan sisi size piksel dan transparansi alpha. */
     private void sprite(Graphics2D g, String key, int cx, int cy, int size, float alpha) {
         Composite oldComposite = g.getComposite();
         Object oldInterp = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
@@ -347,13 +310,11 @@ final class BossAttackFx {
         }
     }
 
-    /** Serangan Altair memakai sprite petir dari assets/ kalau tersedia. */
     private boolean usesZeusSprites(BossAttack a) {
         AttackPattern p = a.getPattern();
         return (p instanceof VegaBeam || p instanceof XBeam) && sprites.has("fx_zeus_bolt_h");
     }
 
-    /** Ledakan misil: cincin api padat yang mengembang lalu mengecil, ditambah kepulan asap. */
     private void drawImpact(Graphics2D g, int cx, int cy, int seed) {
         double k = activeTime / 0.8;
         double grow = activeTime < 0.15 ? activeTime / 0.15 : 1 - (activeTime - 0.15) / 0.65;
@@ -366,7 +327,6 @@ final class BossAttackFx {
         bands(g, cx, cy, Math.max(0, grow) * 0.62 * T, DARK_RED, RED, ORANGE, YELLOW, WHITE);
     }
 
-    /** Sinar bidik setebal satu piksel seni yang berkedip makin cepat. */
     private void drawAimLine(Graphics2D g, int[] run, boolean horizontal, Palette pal) {
         double p = warnProgress();
         if ((time * (6 + 14 * p)) % 1 < 0.4) {
@@ -381,7 +341,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Sinar aktif: tiga pita warna padat (gelap, utama, inti putih), ujung menyala, dan percikan. */
     private void drawBeam(Graphics2D g, int[] run, boolean horizontal, Palette pal, double width, int seed) {
         int outer = (int) Math.round(10 * width);
         if (outer < 1) {
@@ -417,7 +376,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Kilatan bintang plus di titik silang X-Beam. */
     private void star(Graphics2D g, int cx, int cy, int arm, Palette pal) {
         cx = snap(cx);
         cy = snap(cy);
@@ -427,7 +385,6 @@ final class BossAttackFx {
         bands(g, cx, cy, arm * P * 0.6, pal.light(), WHITE);
     }
 
-    /** Boss mengisi daya: bola cahaya membesar dan kotak energi berputar menuju tubuhnya. */
     private void drawCharge(Graphics2D g, BossAttack a, Palette pal, int bx, int by) {
         if (a.isWarning()) {
             double p = warnProgress();
@@ -444,13 +401,10 @@ final class BossAttackFx {
         }
     }
 
-    // ------------------------------------------------------------------ bentuk serangan
-
     private double warnProgress() {
         return Math.min(1, warnTime / BossEnemy.WARNING_TIME);
     }
 
-    /** Tebal sinar 0..1: membuka cepat, berdenyut, lalu menyempit menjelang selesai. */
     private double beamWidth(BossAttack a, BossEnemy boss) {
         double duration = a.getPattern().getDuration(boss.getCurrentPhase());
         double open = Math.min(1, activeTime / 0.08);
@@ -473,10 +427,9 @@ final class BossAttackFx {
         if (p instanceof VegaBeam) {
             return new Palette(DARK_CYAN, CYAN, WHITE);
         }
-        return new Palette(DARK_PURPLE, PURPLE, PINK); // X-Beam
+        return new Palette(DARK_PURPLE, PURPLE, PINK);
     }
 
-    /** Ruas garis lurus dari petak target serangan sinar: {x0, y0, x1, y1}, inklusif. */
     private static List<int[]> beamRuns(BossAttack a, BossEnemy boss) {
         List<int[]> result = new ArrayList<>();
         if (isMissile(a)) {
@@ -520,7 +473,6 @@ final class BossAttackFx {
         return out;
     }
 
-    /** Ruas mendatar? Ruas satu petak mengikuti arah hadap boss saat serangan dimulai. */
     private static boolean runHorizontal(BossAttack a, BossEnemy boss, int[] run) {
         if (run[0] != run[2] || run[1] != run[3]) {
             return run[1] == run[3];
@@ -528,7 +480,6 @@ final class BossAttackFx {
         return boss.getDirection().isHorizontal() && !(a.getPattern() instanceof XBeam);
     }
 
-    /** Titik ujung ruas dalam piksel layar: {x0, y0, x1, y1}, dari tepi petak pertama sampai tepi petak terakhir. */
     private static int[] runEnds(int[] run, boolean horizontal) {
         if (horizontal) {
             int y = run[1] * T + T / 2;
@@ -538,7 +489,6 @@ final class BossAttackFx {
         return new int[] { x, run[1] * T, x, (run[3] + 1) * T };
     }
 
-    /** Petak tempat dua sinar X-Beam bersilang. */
     private static Optional<Position> crossing(List<int[]> runs) {
         for (int[] h : runs) {
             for (int[] v : runs) {
@@ -551,13 +501,10 @@ final class BossAttackFx {
         return Optional.empty();
     }
 
-    // ------------------------------------------------------------------ primitif pixel
-
     static int snap(double screenPx) {
         return (int) Math.floor(screenPx / P) * P;
     }
 
-    /** Transparansi gaya pixel art: isi petak dengan titik selang-seling (step 2 = 50%, 4 = 25%). */
     private static void dither(Graphics2D g, int x, int y, Color c, int step) {
         g.setColor(c);
         for (int j = 0; j < 16; j++) {
@@ -570,7 +517,6 @@ final class BossAttackFx {
         }
     }
 
-    /** Bingkai satu piksel seni di tepi petak. */
     static void outline(Graphics2D g, int x, int y, Color c) {
         g.setColor(c);
         g.fillRect(x, y, T, P);
@@ -579,7 +525,6 @@ final class BossAttackFx {
         g.fillRect(x + T - P, y, P, T);
     }
 
-    /** Lingkaran berlapis warna padat dari luar ke dalam (pengganti cahaya bergradasi). */
     private static void bands(Graphics2D g, int cx, int cy, double r, Color... outerToInner) {
         for (int i = 0; i < outerToInner.length; i++) {
             double rr = r * (1 - i / (double) outerToInner.length);

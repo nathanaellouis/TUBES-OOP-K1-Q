@@ -14,11 +14,9 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
-/** Jendela utama. Berpindah layar (CardLayout) mengikuti state di GameEngine. */
 public class GameWindow extends JFrame {
-    // Ukuran dan warna dipakai bersama semua panel
-    public static final int WIDTH = GamePanel.COLS * GamePanel.TILE_SIZE;            // 672
-    public static final int HEIGHT = HudPanel.HEIGHT + GamePanel.ROWS * GamePanel.TILE_SIZE; // 536
+    public static final int WIDTH = GamePanel.COLS * GamePanel.TILE_SIZE;
+    public static final int HEIGHT = HudPanel.HEIGHT + GamePanel.ROWS * GamePanel.TILE_SIZE;
     public static final Color BG = new Color(20, 22, 28);
     public static final Color TEXT = new Color(230, 230, 230);
     public static final Color DIM = new Color(140, 145, 155);
@@ -39,10 +37,10 @@ public class GameWindow extends JFrame {
     private final HudPanel hudPanel;
     private final PausePanel pausePanel;
     private final GameOverPanel gameOverPanel;
-    private final CharacterSelectPanel selectPanel;   // [Bonus] pilih karakter
-    private final SoundManager sound;                 // [Bonus] lagu dan efek suara
+    private final CharacterSelectPanel selectPanel;
+    private final SoundManager sound;
     private final SoundDirector soundDirector;
-    private final Timer repaintTimer;   // javax.swing.Timer: jalan di thread GUI (EDT)
+    private final Timer repaintTimer;
     private GameStateType shown;
 
     public GameWindow(GameEngine engine) {
@@ -73,7 +71,6 @@ public class GameWindow extends JFrame {
         root.add(selectPanel, CARD_SELECT);
         root.setPreferredSize(new Dimension(WIDTH, HEIGHT));
 
-        // Semua panel tidak boleh merebut fokus, supaya tombol keyboard selalu ke jendela
         for (JPanel p : new JPanel[] { root, playScreen, menuPanel, hudPanel, gamePanel, pausePanel, gameOverPanel, selectPanel }) {
             p.setFocusable(false);
         }
@@ -91,10 +88,9 @@ public class GameWindow extends JFrame {
         setLocationRelativeTo(null);
         setFocusable(true);
 
-        repaintTimer = new Timer(16, e -> refresh()); // ~60 FPS, supaya gerakan halus
+        repaintTimer = new Timer(16, e -> refresh());
     }
 
-    /** Tampilkan jendela dan mulai menggambar ulang berkala. */
     public void start() {
         showScreen(engine.getStateType());
         setVisible(true);
@@ -102,7 +98,6 @@ public class GameWindow extends JFrame {
         repaintTimer.start();
     }
 
-    /** Pindah layar sesuai state. */
     public void showScreen(GameStateType t) {
         String card = switch (t) {
             case MENU -> CARD_MENU;
@@ -118,9 +113,8 @@ public class GameWindow extends JFrame {
         shown = t;
     }
 
-    /** Dipanggil repaintTimer: cek state berubah, lalu gambar ulang. */
     public void refresh() {
-        if (!engine.isRunning()) {   // pemain memilih Exit
+        if (!engine.isRunning()) {
             repaintTimer.stop();
             sound.shutdown();
             dispose();
@@ -134,13 +128,11 @@ public class GameWindow extends JFrame {
         root.repaint();
     }
 
-    /** Helper: tulis teks rata tengah. */
     public static void drawCentered(Graphics2D g, String text, int y) {
         FontMetrics fm = g.getFontMetrics();
         g.drawString(text, (WIDTH - fm.stringWidth(text)) / 2, y);
     }
 
-    /** Helper: aktifkan anti-aliasing supaya teks halus. */
     public static void smooth(Graphics2D g) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
