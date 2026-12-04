@@ -11,19 +11,13 @@ import model.bomb.PumpedBomb;
 import model.bomb.RemoteBomb;
 import model.common.Direction;
 import model.common.Position;
-import model.map.FloorTile;
 import model.map.GameConfig;
 import model.map.GameMap;
 import model.map.MapDefinition;
 import model.map.MapLoader;
-import model.powerup.BombUp;
-import model.powerup.FireUp;
-import model.powerup.Heart;
 import model.powerup.PowerUp;
 import model.powerup.PowerUpFactory;
 import model.powerup.PowerUpType;
-import model.powerup.RemoteDetonator;
-import model.powerup.SpeedUp;
 
 public class PlayerBombSelfTest {
     private static int passed = 0;
